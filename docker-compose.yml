@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  minart:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: minart_app
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8008:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/api/palette"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s

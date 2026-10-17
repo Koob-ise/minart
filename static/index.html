@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mindustry Sorter Art Generator | Mindcode Compatible</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23d99d73'/><text x='50' y='70' font-size='60' text-anchor='middle' fill='%2312141a' font-family='sans-serif' font-weight='bold'>M</text></svg>">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="/static/js/i18n.js"></script>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">M</div>
+      <div class="brand-title">
+        <h1>Mindustry Art & Light <span class="brand-badge">Mindcode v8 Ready</span></h1>
+      </div>
+    </div>
+    <div class="header-links">
+      <!-- Language Switcher -->
+      <div class="lang-switcher" id="langSwitcher" title="Switch Language / Сменить язык">
+        <button type="button" class="lang-btn active" id="langBtnEn" data-lang="en">EN</button>
+        <span class="lang-divider">/</span>
+        <button type="button" class="lang-btn" id="langBtnRu" data-lang="ru">RU</button>
+      </div>
+
+      <button type="button" id="openDrawingStudioBtn" class="nav-btn-highlight" data-i18n="nav.drawing" data-i18n-title="nav.drawing.title" title="Draw pixel art directly in your browser with real-time in-game preview" style="background: rgba(255, 211, 127, 0.15); color: var(--accent-gold); border-color: rgba(255, 211, 127, 0.4);">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>
+        🎨 Drawing Studio
+      </button>
+      <button type="button" id="openSchematicModalBtn" class="nav-btn-highlight" data-i18n="nav.schematic" data-i18n-title="nav.schematic.title" title="Open existing Mindustry schematic (.msch or Base64 code)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+        Schematic (.msch)
+      </button>
+      <a href="https://github.com/Koob-ise/minart" target="_blank" rel="noopener" class="nav-link" data-i18n-title="nav.github.title" title="MinArt GitHub Repository">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
+        GitHub: Koob-ise/minart
+      </a>
+      <a href="#creditsSection" class="nav-link" data-i18n-title="nav.credits.title" title="Credits & Acknowledgements">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+        <span data-i18n="nav.credits">Credits</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <!-- Left Sidebar: Controls -->
+    <aside class="sidebar">
+      
+      <!-- Upload Panel -->
+      <section class="panel">
+        <div class="panel-header">
+          <span class="panel-title" data-i18n="panel.image.title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+            Image or Schematic
+          </span>
+        </div>
+        
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp,.svg,.avif,.msch">
+          <div class="dropzone-icon">📁</div>
+          <div class="dropzone-text" data-i18n="dropzone.text">Drag & drop an image or ready .msch schematic here</div>
+          <div class="dropzone-subtext" data-i18n="dropzone.subtext">Supports image files (PNG, JPG, WebP...) and schematic files (.msch)</div>
+          <div class="dropzone-subtext" style="margin-top: 6px;" data-i18n="dropzone.paste">or press <span class="kbd-badge">Ctrl + V</span> to paste from clipboard</div>
+        </div>
+
+        <div class="sample-bar">
+          <button type="button" class="sample-btn" id="openDrawingStudioSampleBtn" data-i18n="btn.draw" data-i18n-title="btn.draw.title" title="Draw pixel art online in browser" style="border-color: var(--accent-gold); color: var(--accent-gold); font-weight: 600; background: rgba(255, 211, 127, 0.08);">🎨 Draw</button>
+          <button type="button" class="sample-btn" id="pasteClipboardBtn" data-i18n="btn.paste" data-i18n-title="btn.paste.title" title="Paste image or schematic string from clipboard (Ctrl+V)" style="border-color: var(--accent-cyan); color: var(--accent-cyan); font-weight: 500;">📋 Paste</button>
+          <button type="button" class="sample-btn" id="openSchematicBtnSample" data-i18n="btn.schematic" data-i18n-title="btn.schematic.title" title="Open existing schematic (.msch or Base64 code)" style="border-color: var(--accent-blue); color: var(--accent-blue); font-weight: 500;">📂 Schematic</button>
+          <span class="sample-label" data-i18n="sample.label">Samples:</span>
+          <button type="button" class="sample-btn" data-src="/static/assets/samples/router.png" data-i18n="sample.router">🔄 Router</button>
+          <button type="button" class="sample-btn" data-src="/static/assets/samples/processor.png" data-i18n="sample.processor">⚡ Processor</button>
+          <button type="button" class="sample-btn" data-src="/static/assets/samples/pixel_cat.png" data-i18n="sample.cat">🐱 Cat</button>
+        </div>
+      </section>
+
+      <!-- Dimensions Panel -->
+      <section class="panel">
+        <div class="panel-header">
+          <span class="panel-title" data-i18n="panel.dimensions.title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 3H3v18h18V3z"></path><path d="M9 3v18"></path><path d="M15 3v18"></path><path d="M3 9h18"></path><path d="M3 15h18"></path></svg>
+            Schematic Dimensions
+          </span>
+          <span class="control-val" data-i18n="panel.dimensions.max">Max 128×128</span>
+        </div>
+
+        <div class="control-group">
+          <div class="dimension-row" id="singleDimensionRow">
+            <div style="flex: 1;">
+              <div class="control-label" data-i18n="dim.width">Width (X)</div>
+              <input type="number" id="widthInput" class="input-num" min="1" max="128" value="32">
+            </div>
+
+            <div style="flex: 1;">
+              <div class="control-label" data-i18n="dim.height">Height (Y)</div>
+              <input type="number" id="heightInput" class="input-num" min="1" max="128" value="32">
+            </div>
+          </div>
+
+          <div class="checkbox-row" id="aspectRatioRow" style="margin-top: 10px; margin-bottom: 8px;">
+            <label class="custom-checkbox" style="width: 100%;">
+              <input type="checkbox" id="aspectRatioCheckbox" checked>
+              <span data-i18n="dim.aspect">Maintain aspect ratio (1:1)</span>
+            </label>
+          </div>
+
+          <div class="preset-pills" id="singlePresetsBar">
+            <span class="preset-pill" data-dim="16">16×16</span>
+            <span class="preset-pill" data-dim="24">24×24</span>
+            <span class="preset-pill active" data-dim="32">32×32</span>
+            <span class="preset-pill" data-dim="48">48×48</span>
+            <span class="preset-pill" data-dim="64">64×64</span>
+            <span class="preset-pill" data-dim="80">80×80</span>
+            <span class="preset-pill" data-dim="128">128×128</span>
+            <span class="preset-pill" data-dim="176">176×176</span>
+          </div>
+
+          <!-- Multi-block Grid Selector (Visible for Canvases & Displays) -->
+          <div class="control-group" id="multiBlockGridGroup" style="display: none; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-color);">
+            <div class="control-label">
+              <span id="gridSelectorTitle" data-i18n="grid.title">Display / Canvas Grid</span>
+              <span class="control-val" id="gridInfoVal">1×1</span>
+            </div>
+            <div class="preset-pills" id="gridPresetsBar">
+              <span class="preset-pill active" data-cols="1" data-rows="1">1×1</span>
+              <span class="preset-pill" data-cols="2" data-rows="1">2×1</span>
+              <span class="preset-pill" data-cols="1" data-rows="2">1×2</span>
+              <span class="preset-pill" data-cols="2" data-rows="2">2×2</span>
+              <span class="preset-pill" data-cols="3" data-rows="2">3×2</span>
+              <span class="preset-pill" data-cols="3" data-rows="3">3×3</span>
+              <span class="preset-pill" data-cols="4" data-rows="4">4×4</span>
+            </div>
+            <div class="dimension-row" style="margin-top: 8px;">
+              <div style="flex: 1;">
+                <div class="control-label" data-i18n="grid.cols">Columns (X)</div>
+                <input type="number" id="gridColsInput" class="input-num" min="1" max="8" value="1">
+              </div>
+              <div style="flex: 1;">
+                <div class="control-label" data-i18n="grid.rows">Rows (Y)</div>
+                <input type="number" id="gridRowsInput" class="input-num" min="1" max="8" value="1">
+              </div>
+            </div>
+
+            <div class="checkbox-row" id="displayBezelsRow" style="margin-top: 10px;">
+              <label class="custom-checkbox" style="width: 100%;">
+                <input type="checkbox" id="displayBezelsCheckbox" checked>
+                <span data-i18n="grid.bezels">Display bezels (preview)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dithering & Colors -->
+      <section class="panel">
+        <div class="panel-header">
+          <span class="panel-title" data-i18n="panel.dither.title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="m4.93 4.93 4.24 4.24"></path><path d="m14.83 9.17 4.24-4.24"></path><path d="m14.83 14.83 4.24 4.24"></path><path d="m9.17 14.83-4.24 4.24"></path></svg>
+            Dithering & Colors
+          </span>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span data-i18n="dither.algorithm">Dithering Algorithm</span>
+          </div>
+          <select id="ditherSelect">
+            <option value="floyd_steinberg" data-i18n="dither.floyd" selected>Floyd-Steinberg (Smooth gradients)</option>
+            <option value="atkinson" data-i18n="dither.atkinson">Atkinson (Retro Apple / Pixel Art)</option>
+            <option value="bayer4" data-i18n="dither.bayer4">Bayer 4×4 (Ordered pattern)</option>
+            <option value="bayer8" data-i18n="dither.bayer8">Bayer 8×8 (Fine pattern)</option>
+            <option value="none" data-i18n="dither.none">None (Exact clean colors)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span data-i18n="dither.strength">Dither Strength</span>
+            <span class="control-val" id="ditherStrengthVal">0.8</span>
+          </div>
+          <input type="range" id="ditherStrength" min="0" max="1" step="0.05" value="0.8">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span data-i18n="color.metric">Color Distance Metric</span>
+          </div>
+          <select id="colorMetricSelect">
+            <option value="cielab" data-i18n="color.cielab" selected>CIELAB ΔE (Human perception)</option>
+            <option value="rgb_weighted" data-i18n="color.rgb">Euclidean RGB (Fast)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span data-i18n="resample.method">Image Resampling</span>
+          </div>
+          <select id="resampleSelect">
+            <option value="lanczos" selected>Lanczos (High quality)</option>
+            <option value="nearest" data-i18n="resample.nearest">Nearest (Pixel-for-pixel)</option>
+            <option value="bilinear" data-i18n="resample.bilinear">Bilinear (Smooth)</option>
+            <option value="bicubic" data-i18n="resample.bicubic">Bicubic (Sharp)</option>
+          </select>
+        </div>
+
+        <!-- Adjustments -->
+        <div class="control-group" style="margin-top: 14px;">
+          <div class="control-label">
+            <span data-i18n="adjust.brightness">Brightness</span>
+            <span class="control-val" id="brightnessVal">1.0</span>
+          </div>
+          <input type="range" id="brightness" min="0.5" max="1.5" step="0.05" value="1.0">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span data-i18n="adjust.contrast">Contrast</span>
+            <span class="control-val" id="contrastVal">1.0</span>
+          </div>
+          <input type="range" id="contrast" min="0.5" max="1.5" step="0.05" value="1.0">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span data-i18n="adjust.saturation">Saturation</span>
+            <span class="control-val" id="saturationVal">1.0</span>
+          </div>
+          <input type="range" id="saturation" min="0.0" max="2.0" step="0.05" value="1.0">
+        </div>
+      </section>
+
+      <!-- Transparency & Palette Selection -->
+      <section class="panel">
+        <div class="panel-header">
+          <span class="panel-title" data-i18n="palette.title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+            Allowed Items Palette
+          </span>
+        </div>
+
+        <div class="tab-row">
+          <button type="button" class="tab-btn active" data-category="all" data-i18n="palette.all">All (22)</button>
+          <button type="button" class="tab-btn" data-category="serpulo" data-i18n="palette.serpulo">Serpulo (16)</button>
+          <button type="button" class="tab-btn" data-category="erekir" data-i18n="palette.erekir">Erekir (6)</button>
+        </div>
+
+        <div class="palette-grid" id="paletteGrid">
+          <!-- Populated by JS with item color tiles -->
+        </div>
+
+        <div class="control-group" style="margin-top: 12px;">
+          <div class="control-label">
+            <span data-i18n="transparency.title">Transparent Pixels</span>
+          </div>
+          <select id="alphaModeSelect">
+            <option value="air" data-i18n="alpha.transparent" selected>Air (Empty spaces in game)</option>
+            <option value="fill" data-i18n="alpha.coal">Fill with coal (#272727)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span data-i18n="alpha.threshold">Alpha Threshold</span>
+            <span class="control-val" id="alphaThresholdVal">128</span>
+          </div>
+          <input type="range" id="alphaThreshold" min="0" max="255" step="1" value="128">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span data-i18n="blocktype.title">Target Block Type</span>
+          </div>
+          <select id="blockTypeSelect">
+            <option value="sorter" data-i18n="block.sorter" selected>📦 Sorter (@sorter)</option>
+            <option value="inverted-sorter" data-i18n="block.inverted">🔄 Inverted Sorter (@inverted-sorter)</option>
+            <option value="illuminator" data-i18n="block.illuminator">💡 Illuminator Light (@illuminator — TrueColor RGB)</option>
+            <option value="canvas" data-i18n="block.canvas">🎨 Canvas 12×12 (@canvas — Erekir, 8 colors)</option>
+            <option value="large-canvas" data-i18n="block.largecanvas">🖼️ Large Canvas 24×24 (@large-canvas — Erekir, 16 colors)</option>
+            <option value="display-micro" data-i18n="block.display">🖥️ Processor + Display 80×80 (@logic-display)</option>
+            <option value="large-display" data-i18n="block.largedisplay">📺 Processor + Large Display 176×176 (@large-logic-display)</option>
+          </select>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- Right Column: Interactive Viewport and Output -->
+    <div class="viewport-panel">
+      
+      <!-- Canvas Preview Container -->
+      <div class="preview-container">
+        
+        <!-- Toolbar -->
+        <div class="preview-toolbar">
+          <div class="view-mode-buttons">
+            <button type="button" class="view-btn active" data-mode="simulation">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+              <span data-i18n="view.simulation">In-Game Blocks</span>
+            </button>
+            <button type="button" class="view-btn" data-mode="map">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
+              <span data-i18n="view.map">On Map</span>
+            </button>
+          </div>
+
+          <div class="canvas-tools">
+            <button type="button" id="mapNightToggleBtn" class="tool-btn active" data-i18n-title="tool.mapNight" title="Night mode on map (Toggle)" style="display: none;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            </button>
+            <button type="button" id="bezelsToggleBtn" class="tool-btn active" data-i18n-title="tool.bezels" title="Display bezels (Toggle)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><rect x="7" y="7" width="10" height="10"></rect></svg>
+            </button>
+            <button type="button" id="gridToggleBtn" class="tool-btn active" data-i18n-title="tool.grid" title="Toggle grid">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line></svg>
+            </button>
+            <button type="button" id="zoomOutBtn" class="tool-btn" data-i18n-title="tool.zoomOut" title="Zoom out">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+            </button>
+            <button type="button" id="zoomInBtn" class="tool-btn" data-i18n-title="tool.zoomIn" title="Zoom in">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+            </button>
+            <button type="button" id="resetViewBtn" class="tool-btn" data-i18n-title="tool.resetView" title="Reset zoom">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+            </button>
+            <button type="button" id="downloadPngBtn" class="btn" data-i18n-title="tool.downloadPng.title" title="Save preview as PNG">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              PNG
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Canvas -->
+        <div class="canvas-wrapper" id="canvasWrapper">
+          <canvas id="previewCanvas"></canvas>
+          <div class="pixel-tooltip" id="pixelTooltip" style="display: none;">
+            <span class="tooltip-color-chip"></span>
+            <span class="tooltip-text"></span>
+          </div>
+        </div>
+
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+          <div class="stats-group">
+            <div class="stat-item">
+              <span data-i18n="stat.grid">Grid:</span>
+              <span class="stat-val" id="statDimensions">32 × 32</span>
+            </div>
+            <div class="stat-item">
+              <span id="statBlocksLabel" data-i18n="stat.blocks.sorter">Sorters:</span>
+              <span class="stat-val" id="statBlocks">1,024</span>
+            </div>
+            <div class="stat-item">
+              <span data-i18n="stat.air">Air:</span>
+              <span class="stat-val" id="statAir">0</span>
+            </div>
+          </div>
+          <div style="font-size: 0.75rem; color: var(--text-muted);" data-i18n="stat.hint">
+            Mouse wheel: Zoom | Drag: Pan
+          </div>
+        </div>
+
+        <!-- Item Breakdown list -->
+        <div style="padding: 10px 16px; background: var(--bg-card); border-top: 1px solid var(--border-color);">
+          <div style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase;" data-i18n="breakdown.title">
+            Used Mindustry Items:
+          </div>
+          <div class="item-breakdown" id="itemBreakdown"></div>
+        </div>
+
+      </div>
+
+      <!-- Schematic Metadata Panel (Name & Category Tag in Mindustry) -->
+      <div class="schematic-meta-panel">
+        <div class="meta-panel-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+          <span data-i18n="meta.title">Mindustry Schematic Metadata</span>
+        </div>
+        <div class="meta-fields-grid">
+          <div class="meta-input-group">
+            <label for="schematicNameInput" class="meta-label">
+              <span data-i18n="meta.name">Schematic Name</span>
+              <span class="meta-hint" data-i18n="meta.name.hint">(default filename)</span>
+            </label>
+            <input type="text" id="schematicNameInput" class="text-input" data-i18n-placeholder="meta.name.placeholder" placeholder="Schematic name..." value="router">
+          </div>
+          <div class="meta-input-group">
+            <label for="schematicTagInput" class="meta-label">
+              <span data-i18n="meta.tag">Category / In-Game Tag</span>
+              <span class="meta-hint" data-i18n="meta.tag.hint">(shown in schematic list)</span>
+            </label>
+            <div class="tag-input-wrapper">
+              <input type="text" id="schematicTagInput" class="text-input" data-i18n-placeholder="meta.tag.placeholder" placeholder="art, display, pixelart..." value="art">
+              <div class="tag-chips-bar" id="tagQuickPicks">
+                <button type="button" class="tag-chip active" data-tag="art">art</button>
+                <button type="button" class="tag-chip" data-tag="display">display</button>
+                <button type="button" class="tag-chip" data-tag="pixelart">pixelart</button>
+                <button type="button" class="tag-chip" data-tag="logic">logic</button>
+                <button type="button" class="tag-chip" data-tag="logo">logo</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Export Panels -->
+      <div class="output-grid">
+        
+        <!-- Mindustry Clipboard Code -->
+        <div class="output-box">
+          <div class="output-header">
+            <span class="output-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <span data-i18n="output.b64.title">Mindustry Schematic (Clipboard String)</span>
+            </span>
+            <div class="output-actions">
+              <button type="button" id="copyB64Btn" class="btn btn-primary" data-i18n="output.b64.copy">
+                Copy for Game
+              </button>
+              <button type="button" id="downloadMschBtn" class="btn">
+                .msch
+              </button>
+            </div>
+          </div>
+          <textarea id="b64CodeArea" class="code-area" readonly placeholder="Generating schematic code..."></textarea>
+          <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 6px;" data-i18n="output.b64.hint">
+            Copy this code and in game press: <b>Schematics (T) → Import from Clipboard</b>
+          </div>
+        </div>
+
+        <!-- Schemacode Source -->
+        <div class="output-box">
+          <div class="output-header">
+            <span class="output-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+              <span data-i18n="output.sdf.title">Mindcode Schemacode Source</span>
+            </span>
+            <div class="output-actions">
+              <button type="button" id="copySchemacodeBtn" class="btn btn-cyan" data-i18n="output.sdf.copy">
+                Copy Schemacode
+              </button>
+              <button type="button" id="downloadSdfBtn" class="btn">
+                .sdf
+              </button>
+            </div>
+          </div>
+          <textarea id="schemacodeArea" class="code-area" readonly placeholder="Generating Schemacode..."></textarea>
+          <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 6px;" data-i18n="output.sdf.hint">
+            Compatible with <b>Mindcode CLI</b> compiler and <b>mindcode.herokuapp.com</b>
+          </div>
+        </div>
+
+        <!-- Mindustry Logic (MLOG) Code -->
+        <div class="output-box" id="mlogOutputBox" style="display: none;">
+          <div class="output-header">
+            <span class="output-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+              <span data-i18n="output.mlog.title">Logic Display Microcode (MLOG)</span>
+            </span>
+            <div class="output-actions">
+              <button type="button" id="copyMlogBtn" class="btn btn-primary" style="background: #10b981;" data-i18n="output.mlog.copy">
+                Copy MLOG
+              </button>
+            </div>
+          </div>
+          <textarea id="mlogArea" class="code-area" readonly placeholder="MLOG processor instructions..."></textarea>
+          <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 6px;" id="mlogStats" data-i18n="output.mlog.hint">
+            Processor instructions (draw clear / draw color / draw rect / drawflush)
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Instructions Panel -->
+      <div class="instructions-panel">
+        <div class="panel-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+          <span data-i18n="instr.title">How to Use the Generated Schematic</span>
+        </div>
+        <div class="instruction-steps">
+          <div class="instruction-step">
+            <div class="step-num" data-i18n="instr.step1.num">STEP 1</div>
+            <div class="step-title" data-i18n="instr.step1.title">Copying</div>
+            <div class="step-desc" data-i18n="instr.step1.desc">Click "Copy for Game" button (copies official Mindustry Base64 schematic code).</div>
+          </div>
+          <div class="instruction-step">
+            <div class="step-num" data-i18n="instr.step2.num">STEP 2</div>
+            <div class="step-title" data-i18n="instr.step2.title">Paste into Game</div>
+            <div class="step-desc" data-i18n="instr.step2.desc">Open Mindustry, open Schematics (key <b>T</b>) and select "Import from clipboard".</div>
+          </div>
+          <div class="instruction-step">
+            <div class="step-num" data-i18n="instr.step3.num">STEP 3</div>
+            <div class="step-title" data-i18n="instr.step3.title">Place in World</div>
+            <div class="step-desc" data-i18n="instr.step3.desc">Your schematic is ready! Place it on the map — colored blocks form your artwork.</div>
+          </div>
+          <div class="instruction-step">
+            <div class="step-num" data-i18n="instr.step4.num">STEP 4</div>
+            <div class="step-title" data-i18n="instr.step4.title">Mindcode Integration</div>
+            <div class="step-desc" data-i18n="instr.step4.desc">Schemacode source can be compiled or embedded into larger schematics with logic processors.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Credits & Acknowledgements Panel -->
+      <div class="credits-panel" id="creditsSection">
+        <div class="panel-title" style="display: flex; align-items: center; justify-content: space-between;">
+          <span style="display: flex; align-items: center; gap: 8px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+            <span data-i18n="credits.section.title">Project Repository & Acknowledgements</span>
+          </span>
+          <span class="credit-badge repo">Open Source</span>
+        </div>
+
+        <div class="credits-grid">
+          <!-- MinArt Card -->
+          <div class="credit-card">
+            <div class="credit-card-header">
+              <div class="credit-card-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
+                <span data-i18n="credits.minart.title">MinArt Repository</span>
+              </div>
+              <span class="credit-badge repo">GitHub</span>
+            </div>
+            <div class="credit-card-desc" data-i18n="credits.minart.desc">
+              Official open source repository. Standalone pixel art compiler and viewer for Mindustry.
+            </div>
+            <a href="https://github.com/Koob-ise/minart" target="_blank" rel="noopener" class="credit-card-link">
+              github.com/Koob-ise/minart &rarr;
+            </a>
+          </div>
+
+          <!-- Mindcode Credit Card -->
+          <div class="credit-card">
+            <div class="credit-card-header">
+              <div class="credit-card-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                <span data-i18n="credits.mindcode.title">Mindcode Project</span>
+              </div>
+              <span class="credit-badge" data-i18n="credits.mindcode.badge">Acknowledgements</span>
+            </div>
+            <div class="credit-card-desc" data-i18n="credits.mindcode.desc">
+              Special thanks to <b>cardillan</b> for the open specification of Mindustry binary schematics (.msch) and the <b>Schemacode</b> syntax.
+            </div>
+            <div style="display: flex; gap: 12px; margin-top: 4px; flex-wrap: wrap;">
+              <a href="https://github.com/cardillan/mindcode" target="_blank" rel="noopener" class="credit-card-link" data-i18n="credits.mindcode.repoLink">
+                Mindcode Repository &rarr;
+              </a>
+              <a href="https://mindcode.herokuapp.com/schematics" target="_blank" rel="noopener" class="credit-card-link" data-i18n="credits.mindcode.appLink">
+                Mindcode Web App &rarr;
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span data-i18n="footer.copyright">© 2026 <b>MinArt</b> — Pixel Art and Schematic Generator for Mindustry</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://github.com/Koob-ise/minart" target="_blank" rel="noopener">GitHub: Koob-ise/minart</a>
+        <span>•</span>
+        <a href="https://github.com/cardillan/mindcode" target="_blank" rel="noopener" data-i18n="footer.mindcode">Inspired by Mindcode</a>
+        <span>•</span>
+        <a href="https://mindcode.herokuapp.com/schematics" target="_blank" rel="noopener">Mindcode Web App</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal: View Schematic -->
+  <div class="modal-backdrop" id="schematicModal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+          <span data-i18n="modal.schem.title">View Mindustry Schematic</span>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeSchematicModalBtn">&times;</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button type="button" class="modal-tab active" data-tab="paste" id="tabBtnPaste" data-i18n="modal.schem.tabPaste">📋 Paste Code / Base64</button>
+        <button type="button" class="modal-tab" data-tab="file" id="tabBtnFile" data-i18n="modal.schem.tabFile">📁 Upload .msch File</button>
+      </div>
+
+      <!-- Tab 1: Paste Code -->
+      <div class="modal-tab-pane active" id="modalTabPaste">
+        <p class="modal-hint" data-i18n="modal.schem.hint">Paste schematic string from clipboard (starts with <code>bXNja...</code>) or Schemacode:</p>
+        <textarea id="modalSchematicInput" class="modal-textarea" rows="7" placeholder="bXNjaAF4nGP4wsDAwMDIwN5jYHBqXfXN7fN7D/z/zwCSZWBhYGBmAAEIH8iFMAAAqD8N..."></textarea>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="modalPasteClipboardBtn" data-i18n="modal.schem.pasteBtn">📋 Paste from Clipboard</button>
+          <button type="button" class="btn btn-primary" id="modalLoadCodeBtn" data-i18n="modal.schem.loadBtn">View Schematic</button>
+        </div>
+      </div>
+
+      <!-- Tab 2: Upload File -->
+      <div class="modal-tab-pane" id="modalTabFile" style="display: none;">
+        <div class="modal-file-dropzone" id="modalFileDropzone">
+          <input type="file" id="modalFileInput" accept=".msch" style="display: none;">
+          <div style="font-size: 2.2rem; margin-bottom: 8px;">📦</div>
+          <div style="font-weight: 500; font-size: 0.95rem; margin-bottom: 4px;" data-i18n="modal.schem.fileHint">Select a Mindustry schematic file (.msch)</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);" data-i18n="modal.schem.fileSub">Drag and drop the file here or click the button below</div>
+          <button type="button" class="btn btn-secondary" id="modalBrowseBtn" style="margin-top: 14px;" data-i18n="modal.schem.fileBrowse">Browse .msch file</button>
+        </div>
+      </div>
+    </div>
+  </div>
+    </div>
+  </div>
+
+  <!-- Modal: Pixel Art Drawing Studio -->
+  <div class="modal-backdrop" id="drawingStudioModal" style="display: none;">
+    <div class="modal-card drawing-studio-card">
+      
+      <!-- Studio Header -->
+      <div class="modal-header studio-header">
+        <div class="modal-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>
+          <span data-i18n="studio.title">Pixel Art Drawing Studio</span>
+          <span class="studio-badge" data-i18n="studio.badge">Mindustry Online Editor</span>
+        </div>
+
+        <div class="studio-header-actions">
+          <div class="studio-dim-selector">
+            <span class="studio-dim-label" data-i18n="studio.grid">Grid:</span>
+            <div class="studio-dim-pills" id="studioDimPills">
+              <span class="studio-dim-pill" data-dim="16">16×16</span>
+              <span class="studio-dim-pill" data-dim="24">24×24</span>
+              <span class="studio-dim-pill active" data-dim="32">32×32</span>
+              <span class="studio-dim-pill" data-dim="48">48×48</span>
+              <span class="studio-dim-pill" data-dim="64">64×64</span>
+            </div>
+          </div>
+          <button type="button" class="modal-close-btn" id="closeDrawingStudioBtn" title="Close Drawing Studio">&times;</button>
+        </div>
+      </div>
+
+      <!-- Studio Body (Two Columns: Left is Painter, Right is In-Game Live Preview) -->
+      <div class="studio-workspace">
+        
+        <!-- Left Column: Drawing Workspace -->
+        <div class="studio-paint-column">
+          
+          <!-- Drawing Toolbar -->
+          <div class="studio-toolbar">
+            <div class="tool-group">
+              <button type="button" class="studio-tool-btn active" id="toolPencil" data-i18n-title="studio.pencil.title" title="Pencil (B)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
+                <span data-i18n="studio.pencil">Pencil</span>
+              </button>
+              <button type="button" class="studio-tool-btn" id="toolBucket" data-i18n-title="studio.bucket.title" title="Bucket Fill (G)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"></path><path d="m5 2 5 5"></path><path d="M2 13h15"></path><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.6 2-4 .3 1.4 2 2.4 2 4Z"></path></svg>
+                <span data-i18n="studio.bucket">Fill</span>
+              </button>
+              <button type="button" class="studio-tool-btn" id="toolEraser" data-i18n-title="studio.eraser.title" title="Eraser / Air (E)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"></path><path d="M22 21H7"></path><path d="m5 11 9 9"></path></svg>
+                <span data-i18n="studio.eraser">Eraser</span>
+              </button>
+              <button type="button" class="studio-tool-btn" id="toolEyedropper" data-i18n-title="studio.eyedropper.title" title="Eyedropper (I)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 22 1-1h3l9-9"></path><path d="M3 21v-3l9-9"></path><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9"></path></svg>
+                <span data-i18n="studio.eyedropper">Picker</span>
+              </button>
+            </div>
+
+            <div class="tool-divider"></div>
+
+            <!-- Brush Size -->
+            <div class="brush-size-group">
+              <span class="tool-sublabel" data-i18n="studio.size">Size:</span>
+              <button type="button" class="brush-size-btn active" data-size="1" title="1 pixel">1px</button>
+              <button type="button" class="brush-size-btn" data-size="2" title="2×2 pixels">2px</button>
+              <button type="button" class="brush-size-btn" data-size="3" title="3×3 pixels">3px</button>
+            </div>
+
+            <div class="tool-divider"></div>
+
+            <!-- History Actions -->
+            <div class="tool-group">
+              <button type="button" class="studio-icon-btn" id="drawUndoBtn" data-i18n-title="studio.undo.title" title="Undo (Ctrl+Z)" disabled>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+              </button>
+              <button type="button" class="studio-icon-btn" id="drawRedoBtn" data-i18n-title="studio.redo.title" title="Redo (Ctrl+Y)" disabled>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+              </button>
+              <button type="button" class="studio-icon-btn danger" id="drawClearBtn" data-i18n-title="studio.clear.title" title="Clear Canvas">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              </button>
+            </div>
+
+            <div class="tool-divider"></div>
+
+            <!-- View controls -->
+            <div class="tool-group">
+              <button type="button" class="studio-icon-btn active" id="drawGridToggleBtn" data-i18n-title="studio.grid.title" title="Toggle pixel grid">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line></svg>
+              </button>
+              <button type="button" class="studio-icon-btn" id="drawZoomOutBtn" data-i18n-title="studio.zoomOut.title" title="Zoom out">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+              </button>
+              <span class="studio-zoom-val" id="drawZoomVal">100%</span>
+              <button type="button" class="studio-icon-btn" id="drawZoomInBtn" data-i18n-title="studio.zoomIn.title" title="Zoom in">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Drawing Viewport -->
+          <div class="studio-canvas-container" id="studioCanvasContainer">
+            <div class="studio-canvas-checker" id="studioCanvasChecker">
+              <canvas id="drawingCanvas"></canvas>
+              <canvas id="drawingGridCanvas"></canvas>
+            </div>
+            <div class="studio-coords-badge" id="studioCoordsBadge">X: 0, Y: 0</div>
+          </div>
+
+          <!-- Palette Section -->
+          <div class="studio-palette-section">
+            <div class="studio-active-color-bar">
+              <div class="active-color-preview-box">
+                <span class="active-color-swatch" id="activeColorSwatch" style="background-color: #d99d73;"></span>
+                <div class="active-color-info">
+                  <span class="active-color-name" id="activeColorName">Copper (@copper)</span>
+                  <span class="active-color-hex" id="activeColorHex">#d99d73</span>
+                </div>
+              </div>
+
+              <div class="custom-color-picker-wrap" data-i18n-title="studio.customRgb.title" title="Pick custom RGB color (for illuminators and displays)">
+                <label for="studioCustomColorInput" class="custom-color-label">
+                  <input type="color" id="studioCustomColorInput" value="#d99d73">
+                  <span class="custom-color-btn-text" data-i18n="studio.customRgb">🎨 Custom RGB</span>
+                </label>
+              </div>
+
+              <button type="button" class="studio-air-btn" id="studioAirBtn" data-i18n-title="studio.air.title" title="Transparency / Air (no block placed)">
+                <span class="air-checker-icon"></span>
+                <span data-i18n="studio.air">🚫 Air</span>
+              </button>
+            </div>
+
+            <!-- Items Palette Swatches -->
+            <div class="studio-swatches-grid" id="studioSwatchesGrid"></div>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Mindustry Preview -->
+        <div class="studio-preview-column">
+          
+          <!-- Live Preview Header -->
+          <div class="studio-preview-header">
+            <div class="preview-header-left">
+              <span class="preview-title" data-i18n="studio.preview.title">🎮 In-Game View</span>
+              <span class="live-sync-indicator" data-i18n-title="studio.live.title" title="Updates synchronously with every brush stroke">
+                <span class="pulse-dot"></span> <span data-i18n="studio.live">Live Preview</span>
+              </span>
+            </div>
+
+            <!-- Mode Switcher -->
+            <div class="studio-view-toggle">
+              <button type="button" class="studio-view-btn active" data-mode="simulation" data-i18n-title="view.simulation" title="In-game blocks view">
+                <span data-i18n="studio.mode.blocks">👾 Blocks</span>
+              </button>
+              <button type="button" class="studio-view-btn" data-mode="map" data-i18n-title="view.map" title="Map view">
+                <span data-i18n="studio.mode.map">🗺️ Map</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Block Type Selector -->
+          <div class="studio-block-selector-bar">
+            <span class="selector-label" data-i18n="studio.blocktype">Block Type:</span>
+            <select id="studioBlockTypeSelect" class="studio-select">
+              <option value="sorter" data-i18n="block.sorter" selected>📦 Item Sorter (@sorter)</option>
+              <option value="inverted-sorter" data-i18n="block.inverted">🔄 Inverted Sorter (@inverted-sorter)</option>
+              <option value="illuminator" data-i18n="block.illuminator">💡 Illuminator Light (@illuminator — TrueColor RGB)</option>
+              <option value="display-micro" data-i18n="block.display">🖥️ Processor + Logic Display (@logic-display)</option>
+            </select>
+          </div>
+
+          <!-- In-Game Live Viewport -->
+          <div class="studio-preview-viewport" id="studioPreviewViewport">
+            <canvas id="studioPreviewCanvas"></canvas>
+            <div class="studio-preview-tooltip" id="studioPreviewTooltip" style="display: none;"></div>
+          </div>
+
+          <!-- Live Stats & Resources -->
+          <div class="studio-stats-card">
+            <div class="studio-stats-row">
+              <div class="studio-stat-col">
+                <span class="stat-col-title" data-i18n="studio.stat.dim">Schematic Dimensions</span>
+                <span class="stat-col-val" id="studioStatDim">32 × 32</span>
+              </div>
+              <div class="studio-stat-col">
+                <span class="stat-col-title" data-i18n="studio.stat.blocks">Blocks</span>
+                <span class="stat-col-val" id="studioStatBlocks">1,024</span>
+              </div>
+              <div class="studio-stat-col">
+                <span class="stat-col-title" data-i18n="studio.stat.air">Air / Empty</span>
+                <span class="stat-col-val" id="studioStatAir">0</span>
+              </div>
+            </div>
+            <div class="studio-resource-chips" id="studioResourceChips"></div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="studio-actions-footer">
+            <button type="button" class="btn btn-primary btn-copy-game" id="studioCopyMschBtn" data-i18n-title="studio.btn.copy.title" title="Copy schematic to clipboard (paste in Mindustry with Ctrl+V)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <span data-i18n="studio.btn.copy">Copy Schematic for Game</span>
+            </button>
+            <button type="button" class="btn btn-cyan" id="studioApplyBtn" data-i18n-title="studio.btn.apply.title" title="Transfer artwork into main app editor">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span data-i18n="studio.btn.apply">Apply to Editor</span>
+            </button>
+            <button type="button" class="btn" id="studioDownloadMschBtn" data-i18n-title="studio.btn.download.title" title="Download .msch file">
+              📥 .msch
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Scripts -->
+  <script src="/static/js/schematic-core.js"></script>
+  <script src="/static/js/client-engine.js"></script>
+  <script src="/static/js/renderer.js"></script>
+  <script src="/static/js/drawing-tool.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
