@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mindustry Sorter Art Generator | Mindcode Compatible</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23d99d73'/><text x='50' y='70' font-size='60' text-anchor='middle' fill='%2312141a' font-family='sans-serif' font-weight='bold'>M</text></svg>">
-  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261214">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -793,8 +793,8 @@
             <div class="tag-input-wrapper">
               <input type="text" id="videoSchemTagInput" class="text-input" value="video, display">
               <div class="tag-chips-bar" id="videoTagQuickPicks">
-                <button type="button" class="tag-chip active" data-tag="video, display">video</button>
-                <button type="button" class="tag-chip" data-tag="display">display</button>
+                <button type="button" class="tag-chip active" data-tag="video">video</button>
+                <button type="button" class="tag-chip active" data-tag="display">display</button>
                 <button type="button" class="tag-chip" data-tag="logic">logic</button>
                 <button type="button" class="tag-chip" data-tag="art">art</button>
               </div>
@@ -825,7 +825,10 @@
       <!-- Video Export Box -->
       <div class="output-box" id="videoOutputBox" style="display: none;">
         <div class="output-header">
-          <span class="output-title" data-i18n="video.output.title">🎬 Generated Video Schematic</span>
+          <span class="output-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            <span data-i18n="video.output.title">🎬 Generated Video Schematic</span>
+          </span>
           <div class="output-actions">
             <button type="button" id="videoCopyB64Btn" class="btn btn-primary" data-i18n="output.b64.copy">Copy for Game</button>
             <button type="button" id="videoDownloadMschBtn" class="btn">.msch</button>
@@ -833,6 +836,9 @@
         </div>
         <div class="video-result-stats" id="videoResultStats"></div>
         <textarea id="videoB64Area" class="code-area" readonly placeholder="bXNja..."></textarea>
+        <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 6px;" data-i18n="output.b64.hint">
+          Copy this code and in game press: <b>Schematics (T) → Import from Clipboard</b>
+        </div>
       </div>
 
       <!-- Instructions Panel -->
@@ -1192,12 +1198,12 @@
   <div id="toast" class="toast"></div>
 
   <!-- Scripts -->
-  <script src="/static/js/schematic-core.js"></script>
-  <script src="/static/js/client-engine.js"></script>
-  <script src="/static/js/renderer.js"></script>
-  <script src="/static/js/drawing-tool.js"></script>
-  <script src="/static/js/video-engine.js"></script>
-  <script src="/static/js/video-ui.js"></script>
-  <script src="/static/js/app.js"></script>
+  <script src="/static/js/schematic-core.js?v=20261214"></script>
+  <script src="/static/js/client-engine.js?v=20261214"></script>
+  <script src="/static/js/renderer.js?v=20261214"></script>
+  <script src="/static/js/drawing-tool.js?v=20261214"></script>
+  <script src="/static/js/video-engine.js?v=20261214"></script>
+  <script src="/static/js/video-ui.js?v=20261214"></script>
+  <script src="/static/js/app.js?v=20261214"></script>
 </body>
 </html>

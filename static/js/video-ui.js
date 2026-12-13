@@ -203,13 +203,36 @@
     }
 
     const videoTagChips = document.querySelectorAll("#videoTagQuickPicks .tag-chip");
+    function getVideoTags() {
+      return schemTagInput.value
+        .split(",")
+        .map(s => s.trim().toLowerCase())
+        .filter(Boolean);
+    }
+    function syncVideoTagChips() {
+      const tags = getVideoTags();
+      videoTagChips.forEach(chip => {
+        chip.classList.toggle("active", tags.includes((chip.dataset.tag || "").toLowerCase()));
+      });
+    }
+    if (schemTagInput) {
+      schemTagInput.addEventListener("input", syncVideoTagChips);
+    }
     videoTagChips.forEach(chip => {
       chip.addEventListener("click", () => {
-        videoTagChips.forEach(c => c.classList.remove("active"));
-        chip.classList.add("active");
-        schemTagInput.value = chip.dataset.tag || "video";
+        const tag = (chip.dataset.tag || "").toLowerCase();
+        if (!tag) return;
+        let tags = getVideoTags();
+        if (tags.includes(tag)) {
+          tags = tags.filter(t => t !== tag);
+        } else {
+          tags.push(tag);
+        }
+        schemTagInput.value = tags.join(", ");
+        syncVideoTagChips();
       });
     });
+    syncVideoTagChips();
 
     // --- Rendering Preview ---
     function renderFrameBufferToPreview(rawImageData, gridW, gridH) {
