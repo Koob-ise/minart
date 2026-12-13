@@ -196,12 +196,20 @@
       creditsLink.addEventListener("click", (e) => {
         if (state.activeTab === "video") {
           e.preventDefault();
-          switchTab("image");
-          const sec = document.getElementById("creditsSection");
+          const sec = document.getElementById("videoCreditsSection");
           if (sec) sec.scrollIntoView({ behavior: "smooth" });
         }
       });
     }
+
+    const videoTagChips = document.querySelectorAll("#videoTagQuickPicks .tag-chip");
+    videoTagChips.forEach(chip => {
+      chip.addEventListener("click", () => {
+        videoTagChips.forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        schemTagInput.value = chip.dataset.tag || "video";
+      });
+    });
 
     // --- Rendering Preview ---
     function renderFrameBufferToPreview(rawImageData, gridW, gridH) {

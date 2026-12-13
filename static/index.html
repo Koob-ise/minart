@@ -773,14 +773,32 @@
 
       <!-- Metadata & Generation Panel -->
       <div class="schematic-meta-panel">
+        <div class="meta-panel-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+          <span data-i18n="meta.title">Mindustry Schematic Metadata</span>
+        </div>
         <div class="meta-fields-grid">
           <div class="meta-input-group">
-            <label for="videoSchemNameInput" class="meta-label" data-i18n="meta.name">Schematic Name</label>
+            <label for="videoSchemNameInput" class="meta-label">
+              <span data-i18n="meta.name">Schematic Name</span>
+              <span class="meta-hint" data-i18n="meta.name.hint">(default filename)</span>
+            </label>
             <input type="text" id="videoSchemNameInput" class="text-input" value="MinArt Video">
           </div>
           <div class="meta-input-group">
-            <label for="videoSchemTagInput" class="meta-label" data-i18n="meta.tag">Category / In-Game Tag</label>
-            <input type="text" id="videoSchemTagInput" class="text-input" value="video, display">
+            <label for="videoSchemTagInput" class="meta-label">
+              <span data-i18n="meta.tag">Category / In-Game Tag</span>
+              <span class="meta-hint" data-i18n="meta.tag.hint">(shown in schematic list)</span>
+            </label>
+            <div class="tag-input-wrapper">
+              <input type="text" id="videoSchemTagInput" class="text-input" value="video, display">
+              <div class="tag-chips-bar" id="videoTagQuickPicks">
+                <button type="button" class="tag-chip active" data-tag="video, display">video</button>
+                <button type="button" class="tag-chip" data-tag="display">display</button>
+                <button type="button" class="tag-chip" data-tag="logic">logic</button>
+                <button type="button" class="tag-chip" data-tag="art">art</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -815,6 +833,86 @@
         </div>
         <div class="video-result-stats" id="videoResultStats"></div>
         <textarea id="videoB64Area" class="code-area" readonly placeholder="bXNja..."></textarea>
+      </div>
+
+      <!-- Instructions Panel -->
+      <div class="instructions-panel">
+        <div class="panel-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+          <span data-i18n="instr.title">How to Use the Generated Schematic</span>
+        </div>
+        <div class="instruction-steps">
+          <div class="instruction-step">
+            <div class="step-num" data-i18n="instr.step1.num">STEP 1</div>
+            <div class="step-title" data-i18n="instr.step1.title">Copying</div>
+            <div class="step-desc" data-i18n="instr.step1.desc">Click "Copy for Game" button (copies official Mindustry Base64 schematic code).</div>
+          </div>
+          <div class="instruction-step">
+            <div class="step-num" data-i18n="instr.step2.num">STEP 2</div>
+            <div class="step-title" data-i18n="instr.step2.title">Paste into Game</div>
+            <div class="step-desc" data-i18n="instr.step2.desc">Open Mindustry, open Schematics (key <b>T</b>) and select "Import from clipboard".</div>
+          </div>
+          <div class="instruction-step">
+            <div class="step-num" data-i18n="instr.step3.num">STEP 3</div>
+            <div class="step-title" data-i18n="instr.step3.title">Place in World</div>
+            <div class="step-desc" data-i18n="instr.step3.desc">Your schematic is ready! Place it on the map — colored blocks form your artwork.</div>
+          </div>
+          <div class="instruction-step">
+            <div class="step-num" data-i18n="instr.step4.num">STEP 4</div>
+            <div class="step-title" data-i18n="instr.step4.title">Mindcode Integration</div>
+            <div class="step-desc" data-i18n="instr.step4.desc">Schemacode source can be compiled or embedded into larger schematics with logic processors.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Credits & Acknowledgements Panel -->
+      <div class="credits-panel" id="videoCreditsSection">
+        <div class="panel-title" style="display: flex; align-items: center; justify-content: space-between;">
+          <span style="display: flex; align-items: center; gap: 8px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+            <span data-i18n="credits.section.title">Project Repository & Acknowledgements</span>
+          </span>
+          <span class="credit-badge repo">Open Source</span>
+        </div>
+
+        <div class="credits-grid">
+          <div class="credit-card">
+            <div class="credit-card-header">
+              <div class="credit-card-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
+                <span data-i18n="credits.minart.title">MinArt Repository</span>
+              </div>
+              <span class="credit-badge repo">GitHub</span>
+            </div>
+            <div class="credit-card-desc" data-i18n="credits.minart.desc">
+              Official open source repository. Standalone pixel art compiler and viewer for Mindustry.
+            </div>
+            <a href="https://github.com/Koob-ise/minart" target="_blank" rel="noopener" class="credit-card-link">
+              github.com/Koob-ise/minart &rarr;
+            </a>
+          </div>
+
+          <div class="credit-card">
+            <div class="credit-card-header">
+              <div class="credit-card-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                <span data-i18n="credits.mindcode.title">Mindcode Project</span>
+              </div>
+              <span class="credit-badge" data-i18n="credits.mindcode.badge">Acknowledgements</span>
+            </div>
+            <div class="credit-card-desc" data-i18n="credits.mindcode.desc">
+              Special thanks to <b>cardillan</b> for the open specification of Mindustry binary schematics (.msch) and the <b>Schemacode</b> syntax.
+            </div>
+            <div style="display: flex; gap: 12px; margin-top: 4px; flex-wrap: wrap;">
+              <a href="https://github.com/cardillan/mindcode" target="_blank" rel="noopener" class="credit-card-link" data-i18n="credits.mindcode.repoLink">
+                Mindcode Repository &rarr;
+              </a>
+              <a href="https://mindcode.herokuapp.com/schematics" target="_blank" rel="noopener" class="credit-card-link" data-i18n="credits.mindcode.appLink">
+                Mindcode Web App &rarr;
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </main>
