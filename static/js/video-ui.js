@@ -29,6 +29,7 @@
 
     const dropzone = document.getElementById("videoDropzone");
     const fileInput = document.getElementById("videoFileInput");
+    const loadBadAppleBtn = document.getElementById("videoLoadBadAppleBtn");
     const metaInfo = document.getElementById("videoMetaInfo");
 
     const trimStartInput = document.getElementById("videoTrimStart");
@@ -124,7 +125,15 @@
       abortState: { aborted: false },
       worker: null,
       lastMschBytes: null,
-      lastBase64: ""
+      lastBase64: "",
+      demoMode: false,
+      demoLoading: false,
+      demoFrames: null,
+      demoBgRgb: [0, 0, 0],
+      demoFps: 10,
+      demoTotalFrames: 0,
+      demoCurrentFrame: 0,
+      demoRenderedFrame: -1
     };
 
     let rafId = null;
@@ -174,6 +183,8 @@
       videoWorkspace.style.display = isVideo ? "" : "none";
       if (!isVideo) {
         stopPlayback();
+      } else if (!state.loaded && !state.demoMode && !state.demoLoading) {
+        loadCompiledDemoMsch("/static/assets/samples/bad_apple.msch");
       }
     }
 
@@ -255,6 +266,28 @@
     }
 
     function startPlayback() {
+      if (state.demoMode) {
+        state.playing = true;
+        lastDrawTimestamp = 0;
+        const span = playBtn.querySelector("span");
+        if (span) span.textContent = window.MinArtI18n ? window.MinArtI18n.t("video.player.pause", "Pause") : "Pause";
+        playBtn.firstChild.textContent = "⏸ ";
+
+        const tickDemo = (ts) => {
+          if (!state.playing || !state.demoMode) return;
+          const interval = 1000 / state.demoFps;
+          if (ts - lastDrawTimestamp >= interval) {
+            lastDrawTimestamp = ts;
+            let nextF = state.demoCurrentFrame + 1;
+            if (nextF > state.demoTotalFrames) nextF = 1;
+            renderDemoFrame(nextF);
+          }
+          rafId = requestAnimationFrame(tickDemo);
+        };
+        rafId = requestAnimationFrame(tickDemo);
+        return;
+      }
+
       if (!state.loaded) return;
       if (extractor.video.currentTime < state.trimStart || extractor.video.currentTime >= state.trimEnd) {
         extractor.video.currentTime = state.trimStart;
@@ -291,22 +324,34 @@
 
     prevFrameBtn.addEventListener("click", () => {
       stopPlayback();
+      if (state.demoMode) {
+        renderDemoFrame(Math.max(1, state.demoCurrentFrame - 1));
+        return;
+      }
       seekAndRenderPreview(state.currentTime - 1 / state.fps);
     });
 
     nextFrameBtn.addEventListener("click", () => {
       stopPlayback();
+      if (state.demoMode) {
+        renderDemoFrame(Math.min(state.demoTotalFrames, state.demoCurrentFrame + 1));
+        return;
+      }
       seekAndRenderPreview(state.currentTime + 1 / state.fps);
     });
 
     compareBtn.addEventListener("click", () => {
       state.showOriginal = !state.showOriginal;
       compareBtn.classList.toggle("btn-cyan", state.showOriginal);
-      if (!state.playing) renderCurrentLiveNoSeek();
+      if (!state.playing && !state.demoMode) renderCurrentLiveNoSeek();
     });
 
     scrubber.addEventListener("input", () => {
       stopPlayback();
+      if (state.demoMode) {
+        renderDemoFrame(Math.max(1, Math.min(state.demoTotalFrames, Math.round(parseFloat(scrubber.value) || 1))));
+        return;
+      }
       seekAndRenderPreview(parseFloat(scrubber.value) || 0);
     });
 
@@ -484,6 +529,157 @@
       }, 220);
     }
 
+    // --- Compiled .msch Demo Player ---
+    function renderDemoFrame(targetFrame) {
+      if (!state.demoMode || !state.demoFrames) return;
+      const f = Math.max(1, Math.min(state.demoTotalFrames, targetFrame));
+      const [br, bg, bb] = state.demoBgRgb;
+
+      // Fast incremental draw if advancing sequentially
+      if (state.demoRenderedFrame >= 0 && f === state.demoRenderedFrame + 1) {
+        const cmds = state.demoFrames[f];
+        if (cmds) {
+          for (let i = 0; i < cmds.length; i++) {
+            const [r, g, b, dx, dy, dw, dh] = cmds[i];
+            previewCtx.fillStyle = `rgb(${r},${g},${b})`;
+            previewCtx.fillRect(dx, 176 - (dy + dh), dw, dh);
+          }
+        }
+      } else {
+        previewCtx.fillStyle = `rgb(${br},${bg},${bb})`;
+        previewCtx.fillRect(0, 0, 176, 176);
+        for (let k = 1; k <= f; k++) {
+          const cmds = state.demoFrames[k];
+          if (!cmds) continue;
+          for (let i = 0; i < cmds.length; i++) {
+            const [r, g, b, dx, dy, dw, dh] = cmds[i];
+            previewCtx.fillStyle = `rgb(${r},${g},${b})`;
+            previewCtx.fillRect(dx, 176 - (dy + dh), dw, dh);
+          }
+        }
+      }
+
+      state.demoCurrentFrame = f;
+      state.demoRenderedFrame = f;
+      const curSec = f / state.demoFps;
+      const totSec = state.demoTotalFrames / state.demoFps;
+      frameCounter.textContent = `${formatTime(curSec)} / ${formatTime(totSec)} (Frame ${f}/${state.demoTotalFrames})`;
+      scrubber.value = String(f);
+    }
+
+    async function loadCompiledDemoMsch(url) {
+      if (state.demoLoading) return;
+      state.demoLoading = true;
+      stopPlayback();
+      try {
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const buf = await resp.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        const schem = await window.MindustryCore.MindustrySchematic.fromMschBytes(bytes);
+        const procs = schem.blocks.filter(b => b.block_type === "micro-processor" && b.processor_code);
+        if (procs.length === 0) throw new Error("No processors found in demo .msch");
+
+        // Parse Clock (first processor)
+        const clockCode = procs[0].processor_code;
+        let bgRgb = [0, 0, 0];
+        const mClear = clockCode.match(/draw clear\s+(\d+)\s+(\d+)\s+(\d+)/);
+        if (mClear) bgRgb = [parseInt(mClear[1], 10), parseInt(mClear[2], 10), parseInt(mClear[3], 10)];
+        let frameMs = 100;
+        const mFps = clockCode.match(/op add t t\s+(\d+)/g);
+        if (mFps && mFps.length > 0) {
+          const lastMatch = mFps[mFps.length - 1].match(/(\d+)/);
+          if (lastMatch) frameMs = Math.max(16, parseInt(lastMatch[1], 10));
+        }
+        const fps = Math.max(1, Math.round(1000 / frameMs));
+        let totalFrames = 1;
+        const mTotal = clockCode.match(/jump \d+ lessThan f (\d+)/);
+        if (mTotal) totalFrames = Math.max(1, parseInt(mTotal[1], 10) - 1);
+
+        // Parse worker draw commands indexed by frame number
+        const frames = new Array(totalFrames + 1);
+        for (let pIdx = 1; pIdx < procs.length; pIdx++) {
+          const lines = procs[pIdx].processor_code.split("\n");
+          let curFrame = 1;
+          let curColor = [255, 255, 255];
+          for (let li = 0; li < lines.length; li++) {
+            const line = lines[li].trim();
+            if (!line) continue;
+            if (line.startsWith("jump ") && line.includes(" lessThan f ")) {
+              const parts = line.split(/\s+/);
+              curFrame = parseInt(parts[4], 10) || 1;
+            } else if (line.startsWith("draw color ")) {
+              const parts = line.split(/\s+/);
+              curColor = [parseInt(parts[2], 10) || 0, parseInt(parts[3], 10) || 0, parseInt(parts[4], 10) || 0];
+            } else if (line.startsWith("draw rect ")) {
+              const parts = line.split(/\s+/);
+              const dx = parseInt(parts[2], 10) || 0;
+              const dy = parseInt(parts[3], 10) || 0;
+              const dw = parseInt(parts[4], 10) || 0;
+              const dh = parseInt(parts[5], 10) || 0;
+              if (curFrame >= 1 && curFrame <= totalFrames) {
+                if (!frames[curFrame]) frames[curFrame] = [];
+                frames[curFrame].push([curColor[0], curColor[1], curColor[2], dx, dy, dw, dh]);
+              }
+            }
+          }
+        }
+
+        state.demoMode = true;
+        state.loaded = false;
+        state.demoFrames = frames;
+        state.demoBgRgb = bgRgb;
+        state.demoFps = fps;
+        state.demoTotalFrames = totalFrames;
+        state.demoCurrentFrame = 1;
+        state.demoRenderedFrame = -1;
+
+        state.lastMschBytes = bytes;
+        state.lastBase64 = window.MindustryCore.uint8ArrayToBase64(bytes);
+
+        scrubber.min = "1";
+        scrubber.max = String(totalFrames);
+        scrubber.step = "1";
+        scrubber.value = "1";
+        scrubber.disabled = false;
+
+        playBtn.disabled = false;
+        prevFrameBtn.disabled = false;
+        nextFrameBtn.disabled = false;
+        compareBtn.disabled = true;
+        emptyOverlay.style.display = "none";
+
+        schemNameInput.value = schem.name || "Bad Apple!!";
+        metaInfo.style.display = "block";
+        metaInfo.textContent = `Demo (.msch): ${schem.name || "Bad Apple!!"} • ${procs.length} procs • ${totalFrames} frames @ ${fps} FPS`;
+
+        statProcs.textContent = `${procs.length} / 500`;
+        statProcs.style.color = "var(--accent-green)";
+        statDisplay.textContent = "176×176 (58×44, ×3)";
+        statFrames.textContent = `${totalFrames} @ ${fps} FPS`;
+        statIps.textContent = "120 ips";
+
+        resultStats.textContent =
+          `✅ Pre-compiled Demo: ${procs.length} micro-processors (${schem.width}×${schem.height} tiles) • ` +
+          `${(bytes.byteLength / 1024).toFixed(1)} KB .msch`;
+        b64Area.value = state.lastBase64;
+        outputBox.style.display = "block";
+
+        renderDemoFrame(1);
+        startPlayback();
+      } catch (err) {
+        console.warn("Demo load failed:", err);
+      } finally {
+        state.demoLoading = false;
+      }
+    }
+
+    if (loadBadAppleBtn) {
+      loadBadAppleBtn.addEventListener("click", () => {
+        loadCompiledDemoMsch("/static/assets/samples/bad_apple.msch");
+      });
+    }
+
     // --- File Loading ---
     function isVideoFile(file) {
       if (!file) return false;
@@ -504,6 +700,10 @@
     async function handleVideoFile(file) {
       if (!file) return;
       stopPlayback();
+      state.demoMode = false;
+      state.demoFrames = null;
+      state.demoRenderedFrame = -1;
+      scrubber.step = "0.01";
       try {
         const meta = await extractor.loadFile(file);
         state.loaded = true;
