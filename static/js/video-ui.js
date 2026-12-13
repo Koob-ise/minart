@@ -191,6 +191,18 @@
     tabImageBtn.addEventListener("click", () => switchTab("image"));
     tabVideoBtn.addEventListener("click", () => switchTab("video"));
 
+    const creditsLink = document.querySelector('a[href="#creditsSection"]');
+    if (creditsLink) {
+      creditsLink.addEventListener("click", (e) => {
+        if (state.activeTab === "video") {
+          e.preventDefault();
+          switchTab("image");
+          const sec = document.getElementById("creditsSection");
+          if (sec) sec.scrollIntoView({ behavior: "smooth" });
+        }
+      });
+    }
+
     // --- Rendering Preview ---
     function renderFrameBufferToPreview(rawImageData, gridW, gridH) {
       const { scale, drawW, drawH, offsetX, offsetY } = VideoBudgetEstimator.getDisplayScaling(gridW, gridH);
