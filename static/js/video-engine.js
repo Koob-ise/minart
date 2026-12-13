@@ -11,8 +11,8 @@
 (function (root) {
   "use strict";
 
-  const MAX_TOTAL_PROCESSORS = 499; // 1 Clock + up to 498 Workers around 6x6 display
-  const MAX_WORKERS = 498;
+  const MAX_TOTAL_PROCESSORS = 500; // 1 Clock + up to 499 Workers around 6x6 display
+  const MAX_WORKERS = 499;
   const MAX_LINES_PER_PROC = 997; // + 3 lines loop-lock = 1000 max
   const DISPLAY_SIZE = 176;
 

@@ -673,6 +673,41 @@
         metaInfo.style.display = "block";
         metaInfo.textContent = `Demo (.msch): ${schem.name || "Bad Apple!!"} • ${procs.length} procs • ${totalFrames} frames @ ${fps} FPS`;
 
+        // Sync left sidebar controls to match compiled demo parameters
+        const demoDur = totalFrames / fps;
+        state.fps = fps;
+        state.resSide = 58;
+        state.overdriveDome = false;
+        overdriveCheckbox.checked = false;
+        fpsSlider.value = String(fps);
+        fpsValEl.textContent = String(fps);
+        fpsMaxHint.textContent = "(max 60)";
+        resSlider.value = "58";
+        resValEl.textContent = "58×44";
+        resScaleHint.textContent = "(×3)";
+        resPresets.forEach(btn => {
+          btn.classList.toggle("active", parseInt(btn.dataset.res, 10) === 58);
+        });
+
+        trimStartInput.value = "0";
+        trimEndInput.value = demoDur.toFixed(1);
+        trimSummary.textContent = `${demoDur.toFixed(1)}s (${totalFrames} frames)`;
+
+        state.palette = [[0, 0, 0], [255, 255, 255]];
+        state.paletteSize = 2;
+        state.bgColorIdx = 0;
+        paletteSizeSlider.value = "2";
+        paletteCountVal.textContent = "2";
+        renderSwatches();
+
+        const budget = VideoBudgetEstimator.computeBudget(fps, false);
+        const pct = Math.min(100, Math.round((procs.length / 500) * 100));
+        procCountText.textContent = `${procs.length} / 500 (${pct}%)`;
+        procBarFill.style.width = `${pct}%`;
+        procBarFill.classList.remove("warn", "overflow");
+        if (pct >= 80) procBarFill.classList.add("warn");
+        procSubText.textContent = `${schem.width}×${schem.height} tiles • max ${Math.max(0, budget.maxRectsPerWorker)} rects/worker`;
+
         statProcs.textContent = `${procs.length} / 500`;
         statProcs.style.color = "var(--accent-green)";
         statDisplay.textContent = "176×176 (58×44, ×3)";

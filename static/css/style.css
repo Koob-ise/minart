@@ -2165,12 +2165,26 @@ input[type="range"] {
   border-color: var(--border-active);
 }
 
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.84rem;
+  color: var(--text-primary);
+}
+
+.checkbox-label input[type="checkbox"] {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
 .overdrive-toggle {
   align-items: flex-start !important;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 10px 12px;
   background: rgba(132, 244, 255, 0.05);
-  border: 1px solid rgba(132, 244, 255, 0.2);
+  border: 1px solid rgba(132, 244, 255, 0.25);
   border-radius: var(--radius-md);
 }
 
