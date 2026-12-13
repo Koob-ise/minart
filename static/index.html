@@ -21,6 +21,13 @@
         <h1>Mindustry Art & Light <span class="brand-badge">Mindcode v8 Ready</span></h1>
       </div>
     </div>
+
+    <!-- Main Mode Tabs -->
+    <nav class="main-mode-tabs" role="tablist" aria-label="Workspace Mode">
+      <button type="button" class="main-tab-btn active" id="tabImageModeBtn" data-tab="image" role="tab" aria-selected="true" data-i18n="tab.image">🖼️ Image</button>
+      <button type="button" class="main-tab-btn" id="tabVideoModeBtn" data-tab="video" role="tab" aria-selected="false" data-i18n="tab.video">🎬 Video to Display</button>
+    </nav>
+
     <div class="header-links">
       <!-- Language Switcher -->
       <div class="lang-switcher" id="langSwitcher" title="Switch Language / Сменить язык">
@@ -48,8 +55,8 @@
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main>
+  <!-- Main Content: Image Mode -->
+  <main id="imageTabWorkspace">
     <!-- Left Sidebar: Controls -->
     <aside class="sidebar">
       
@@ -562,6 +569,252 @@
     </div>
   </main>
 
+  <!-- Main Content: Video to Display Mode -->
+  <main id="videoTabWorkspace" style="display: none;">
+    <aside class="sidebar">
+      <!-- Video Upload Panel -->
+      <section class="panel">
+        <div class="panel-header">
+          <span class="panel-title" data-i18n="video.panel.upload">🎬 Video File</span>
+        </div>
+        <div class="dropzone" id="videoDropzone">
+          <input type="file" id="videoFileInput" accept="video/*,.mp4,.webm,.mov,.ogg">
+          <div class="dropzone-icon">🎞️</div>
+          <div class="dropzone-text" data-i18n="video.dropzone.text">Drag & drop a video file here or click to browse</div>
+          <div class="dropzone-subtext" data-i18n="video.dropzone.subtext">Supports MP4, WebM, MOV (browser-decoded)</div>
+        </div>
+        <div class="video-meta-info" id="videoMetaInfo" style="display: none;"></div>
+      </section>
+
+      <!-- Trim & Fit Panel -->
+      <section class="panel">
+        <div class="panel-header">
+          <span class="panel-title" data-i18n="video.panel.trim">✂️ Trim & Framing</span>
+          <span class="control-val" id="videoTrimSummary">0.0s (0 frames)</span>
+        </div>
+        <div class="control-group">
+          <div class="dimension-row">
+            <div style="flex: 1;">
+              <div class="control-label" data-i18n="video.trim.start">Start (sec)</div>
+              <div style="display: flex; gap: 4px;">
+                <input type="number" id="videoTrimStart" class="input-num" min="0" step="0.1" value="0">
+                <button type="button" class="btn-mini" id="videoSetStartBtn" title="Set current time">Now</button>
+              </div>
+            </div>
+            <div style="flex: 1;">
+              <div class="control-label" data-i18n="video.trim.end">End (sec)</div>
+              <div style="display: flex; gap: 4px;">
+                <input type="number" id="videoTrimEnd" class="input-num" min="0" step="0.1" value="0">
+                <button type="button" class="btn-mini" id="videoSetEndBtn" title="Set current time">Now</button>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top: 10px;">
+            <div class="control-label" data-i18n="video.fit.label">Display Framing (176×176)</div>
+            <select id="videoFitMode" class="select-input">
+              <option value="contain" data-i18n="video.fit.contain">Contain (Fit with background bars)</option>
+              <option value="cover" data-i18n="video.fit.cover">Cover (Crop edges to fill 1:1)</option>
+              <option value="stretch" data-i18n="video.fit.stretch">Stretch (Fill 1:1)</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Performance & Processor Limit Panel -->
+      <section class="panel">
+        <div class="panel-header">
+          <span class="panel-title" data-i18n="video.panel.perf">⚡ Speed & Processor Limit</span>
+          <span class="control-val" id="videoMaxProcsBadge">Max 499</span>
+        </div>
+        <div class="control-group">
+          <label class="checkbox-label overdrive-toggle" for="videoOverdriveCheckbox">
+            <input type="checkbox" id="videoOverdriveCheckbox">
+            <span>
+              <b data-i18n="video.overdrive.label">Overdrive Dome (300 ips vs 120)</b>
+              <small class="control-hint-block" data-i18n="video.overdrive.hint">2.5× processor speed. Place an Overdrive Dome next to the schematic in-game.</small>
+            </span>
+          </label>
+
+          <div class="slider-row" style="margin-top: 12px;">
+            <div class="slider-header">
+              <span class="control-label" data-i18n="video.fps.label">Frame Rate (FPS)</span>
+              <span class="control-val"><span id="videoFpsVal">7</span> FPS <small id="videoFpsMaxHint" class="limit-hint">(max 60)</small></span>
+            </div>
+            <input type="range" id="videoFpsSlider" min="1" max="60" step="1" value="7">
+          </div>
+
+          <div class="slider-row" style="margin-top: 10px;">
+            <div class="slider-header">
+              <span class="control-label" data-i18n="video.res.label">Grid Resolution</span>
+              <span class="control-val"><span id="videoResVal">58×58</span> <small id="videoResScaleHint" class="limit-hint">(×3)</small></span>
+            </div>
+            <input type="range" id="videoResSlider" min="16" max="176" step="2" value="58">
+            <div class="preset-pills" style="margin-top: 6px;">
+              <button type="button" class="preset-pill video-res-preset" data-res="22">22 (×8)</button>
+              <button type="button" class="preset-pill video-res-preset" data-res="44">44 (×4)</button>
+              <button type="button" class="preset-pill video-res-preset active" data-res="58">58 (×3)</button>
+              <button type="button" class="preset-pill video-res-preset" data-res="88">88 (×2)</button>
+              <button type="button" class="preset-pill video-res-preset" data-res="176">176 (×1)</button>
+            </div>
+          </div>
+
+          <label class="checkbox-label" for="videoAutoClampCheckbox" style="margin-top: 10px;">
+            <input type="checkbox" id="videoAutoClampCheckbox" checked>
+            <span data-i18n="video.autoclamp">Auto-limit sliders to fit 499 processors</span>
+          </label>
+
+          <!-- Processor Budget Gauge -->
+          <div class="proc-gauge-card" id="videoProcGauge">
+            <div class="proc-gauge-top">
+              <span data-i18n="video.procs.est">Estimated Processors:</span>
+              <strong id="videoProcCountText">~0 / 499</strong>
+            </div>
+            <div class="proc-gauge-bar-bg">
+              <div class="proc-gauge-bar-fill" id="videoProcBarFill" style="width: 0%;"></div>
+            </div>
+            <div class="proc-gauge-sub" id="videoProcSubText">
+              ~16×16 tiles • max 10 rects/worker
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Color Correction & Palette Panel -->
+      <section class="panel">
+        <div class="panel-header">
+          <span class="panel-title" data-i18n="video.panel.color">🎨 Color Correction & Palette</span>
+          <button type="button" class="btn-mini" id="videoResetColorBtn" data-i18n="video.color.reset">Reset</button>
+        </div>
+        <div class="control-group">
+          <div class="slider-row">
+            <div class="slider-header">
+              <span class="control-label" data-i18n="adjust.brightness">Brightness</span>
+              <span class="control-val" id="videoBrightnessVal">1.00</span>
+            </div>
+            <input type="range" id="videoBrightness" min="0.2" max="2.0" step="0.05" value="1.0">
+          </div>
+          <div class="slider-row">
+            <div class="slider-header">
+              <span class="control-label" data-i18n="adjust.contrast">Contrast</span>
+              <span class="control-val" id="videoContrastVal">1.00</span>
+            </div>
+            <input type="range" id="videoContrast" min="0.2" max="2.5" step="0.05" value="1.0">
+          </div>
+          <div class="slider-row">
+            <div class="slider-header">
+              <span class="control-label" data-i18n="adjust.saturation">Saturation</span>
+              <span class="control-val" id="videoSaturationVal">1.00</span>
+            </div>
+            <input type="range" id="videoSaturation" min="0.0" max="2.5" step="0.05" value="1.0">
+          </div>
+          <div class="slider-row">
+            <div class="slider-header">
+              <span class="control-label" data-i18n="video.color.gamma">Gamma</span>
+              <span class="control-val" id="videoGammaVal">1.00</span>
+            </div>
+            <input type="range" id="videoGamma" min="0.3" max="2.5" step="0.05" value="1.0">
+          </div>
+
+          <div class="slider-row" style="margin-top: 10px; border-top: 1px solid var(--border-color); padding-top: 10px;">
+            <div class="slider-header">
+              <span class="control-label" data-i18n="video.palette.count">Palette Colors</span>
+              <span class="control-val" id="videoPaletteCountVal">4</span>
+            </div>
+            <input type="range" id="videoPaletteSize" min="2" max="12" step="1" value="4">
+          </div>
+
+          <div class="video-palette-bar">
+            <div class="video-swatches" id="videoPaletteSwatches"></div>
+            <button type="button" class="btn-mini" id="videoRecalcPaletteBtn" data-i18n="video.palette.recalc">Re-extract</button>
+          </div>
+          <div class="control-hint-block" data-i18n="video.palette.bghint">Click a swatch to set it as the background / initial clear color.</div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Workspace: Video Preview & Export -->
+    <div class="workspace">
+      <div class="preview-container">
+        <div class="preview-toolbar">
+          <div class="video-player-controls">
+            <button type="button" class="btn btn-primary" id="videoPlayBtn" disabled>
+              ▶ <span data-i18n="video.player.play">Play</span>
+            </button>
+            <button type="button" class="btn" id="videoPrevFrameBtn" disabled title="-1 frame">⏮</button>
+            <button type="button" class="btn" id="videoNextFrameBtn" disabled title="+1 frame">⏭</button>
+            <button type="button" class="btn" id="videoCompareBtn" disabled data-i18n="video.player.original">👁 Original</button>
+          </div>
+          <div class="video-frame-status" id="videoFrameCounter">00:00.0 / 00:00.0 (Frame 0)</div>
+        </div>
+
+        <div class="video-canvas-stage" id="videoCanvasStage">
+          <canvas id="videoPreviewCanvas" width="176" height="176"></canvas>
+          <div class="video-empty-overlay" id="videoEmptyOverlay">
+            <div style="font-size: 2.2rem;">🎬</div>
+            <div data-i18n="video.empty.hint">Upload a video to preview color correction & Mindustry display output</div>
+          </div>
+        </div>
+
+        <div class="video-scrubber-bar">
+          <input type="range" id="videoScrubber" min="0" max="100" step="0.01" value="0" disabled>
+        </div>
+
+        <div class="stats-bar">
+          <div class="stat-item"><span data-i18n="video.stat.procs">Processors:</span> <strong id="videoStatProcs">— / 499</strong></div>
+          <div class="stat-item"><span data-i18n="video.stat.display">Display:</span> <strong id="videoStatDisplay">176×176</strong></div>
+          <div class="stat-item"><span data-i18n="video.stat.frames">Frames:</span> <strong id="videoStatFrames">0</strong></div>
+          <div class="stat-item"><span data-i18n="video.stat.speed">Speed:</span> <strong id="videoStatIps">120 ips</strong></div>
+        </div>
+      </div>
+
+      <!-- Metadata & Generation Panel -->
+      <div class="schematic-meta-panel">
+        <div class="meta-fields-grid">
+          <div class="meta-input-group">
+            <label for="videoSchemNameInput" class="meta-label" data-i18n="meta.name">Schematic Name</label>
+            <input type="text" id="videoSchemNameInput" class="text-input" value="MinArt Video">
+          </div>
+          <div class="meta-input-group">
+            <label for="videoSchemTagInput" class="meta-label" data-i18n="meta.tag">Category / In-Game Tag</label>
+            <input type="text" id="videoSchemTagInput" class="text-input" value="video, display">
+          </div>
+        </div>
+
+        <div class="video-generate-actions">
+          <button type="button" class="btn btn-primary" id="videoGenerateBtn" disabled data-i18n="video.btn.generate">
+            ⚡ Generate Schematic (.msch)
+          </button>
+          <button type="button" class="btn" id="videoCancelBtn" style="display: none;" data-i18n="video.btn.cancel">
+            Cancel
+          </button>
+          <button type="button" class="btn btn-cyan" id="videoAutoFitBtn" style="display: none;" data-i18n="video.btn.autofit">
+            🔧 Auto-fit to 499 procs
+          </button>
+        </div>
+
+        <div class="video-progress-wrap" id="videoProgressWrap" style="display: none;">
+          <div class="video-progress-track">
+            <div class="video-progress-fill" id="videoProgressBar" style="width: 0%;"></div>
+          </div>
+          <div class="video-progress-text" id="videoProgressText">Preparing...</div>
+        </div>
+      </div>
+
+      <!-- Video Export Box -->
+      <div class="output-box" id="videoOutputBox" style="display: none;">
+        <div class="output-header">
+          <span class="output-title" data-i18n="video.output.title">🎬 Generated Video Schematic</span>
+          <div class="output-actions">
+            <button type="button" id="videoCopyB64Btn" class="btn btn-primary" data-i18n="output.b64.copy">Copy for Game</button>
+            <button type="button" id="videoDownloadMschBtn" class="btn">.msch</button>
+          </div>
+        </div>
+        <div class="video-result-stats" id="videoResultStats"></div>
+        <textarea id="videoB64Area" class="code-area" readonly placeholder="bXNja..."></textarea>
+      </div>
+    </div>
+  </main>
+
   <!-- Site Footer -->
   <footer class="site-footer">
     <div class="footer-inner">
@@ -841,6 +1094,8 @@
   <script src="/static/js/client-engine.js"></script>
   <script src="/static/js/renderer.js"></script>
   <script src="/static/js/drawing-tool.js"></script>
+  <script src="/static/js/video-engine.js"></script>
+  <script src="/static/js/video-ui.js"></script>
   <script src="/static/js/app.js"></script>
 </body>
 </html>

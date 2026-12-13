@@ -661,7 +661,7 @@ input[type="range"] {
   cursor: grabbing;
 }
 
-canvas {
+.canvas-wrapper canvas {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -1661,6 +1661,7 @@ canvas {
   position: absolute;
   top: 0;
   left: 0;
+  transform: none;
   pointer-events: none;
   image-rendering: pixelated;
 }
@@ -2095,5 +2096,282 @@ canvas {
   }
   .drawing-studio-card {
     height: 96vh;
+  }
+}
+
+
+/* ============================================================================
+   Main Mode Tabs & Video to Display Workspace
+   ============================================================================ */
+
+.main-mode-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 4px;
+}
+
+.main-tab-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.main-tab-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.main-tab-btn.active {
+  background: rgba(255, 211, 127, 0.14);
+  color: var(--accent-gold);
+  border-color: rgba(255, 211, 127, 0.45);
+}
+
+.video-meta-info {
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  line-height: 1.45;
+}
+
+.btn-mini {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.74rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-mini:hover {
+  color: var(--text-primary);
+  border-color: var(--border-active);
+}
+
+.overdrive-toggle {
+  align-items: flex-start !important;
+  gap: 8px;
+  padding: 8px 10px;
+  background: rgba(132, 244, 255, 0.05);
+  border: 1px solid rgba(132, 244, 255, 0.2);
+  border-radius: var(--radius-md);
+}
+
+.control-hint-block {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+  line-height: 1.35;
+}
+
+.limit-hint {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.proc-gauge-card {
+  margin-top: 12px;
+  padding: 10px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.proc-gauge-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  margin-bottom: 6px;
+}
+
+.proc-gauge-bar-bg {
+  width: 100%;
+  height: 8px;
+  background: var(--bg-tertiary);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.proc-gauge-bar-fill {
+  height: 100%;
+  background: var(--accent-green);
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.proc-gauge-bar-fill.warn {
+  background: var(--accent-gold);
+}
+
+.proc-gauge-bar-fill.overflow {
+  background: var(--accent-red);
+}
+
+.proc-gauge-sub {
+  margin-top: 6px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.video-palette-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.video-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  flex: 1;
+}
+
+.video-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border: 2px solid var(--border-color);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.video-swatch:hover {
+  transform: scale(1.1);
+}
+
+.video-swatch.bg-selected {
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 2px rgba(255, 211, 127, 0.35);
+}
+
+.video-player-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.video-frame-status {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.video-canvas-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 390px;
+  padding: 20px;
+  background: #0d1017;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+#videoPreviewCanvas {
+  position: static;
+  transform: none;
+  width: 352px;
+  height: 352px;
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  image-rendering: pixelated;
+  border: 2px solid var(--border-active);
+  border-radius: 4px;
+  background: #565666;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+.video-empty-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  padding: 24px;
+  color: var(--text-secondary);
+  background: rgba(13, 16, 23, 0.85);
+  font-size: 0.9rem;
+}
+
+.video-scrubber-bar {
+  padding: 8px 16px;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+}
+
+.video-scrubber-bar input[type="range"] {
+  width: 100%;
+}
+
+.video-generate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.video-progress-wrap {
+  margin-top: 12px;
+}
+
+.video-progress-track {
+  width: 100%;
+  height: 10px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.video-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-gold));
+  transition: width 0.15s ease;
+}
+
+.video-progress-text {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+}
+
+.video-result-stats {
+  font-size: 0.8rem;
+  color: var(--accent-green);
+  font-family: var(--font-mono);
+  margin-bottom: 8px;
+}
+
+@media (max-width: 900px) {
+  .main-mode-tabs {
+    order: 3;
+    width: 100%;
+    justify-content: center;
   }
 }

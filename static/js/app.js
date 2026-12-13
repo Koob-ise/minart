@@ -861,13 +861,19 @@ document.addEventListener("DOMContentLoaded", () => {
     e.preventDefault();
     e.stopPropagation();
     dropzone.classList.remove("dragover");
+    const droppedFile = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (droppedFile && window.MinArtVideoUI && window.MinArtVideoUI.isVideoFile(droppedFile)) {
+      window.MinArtVideoUI.switchTab("video");
+      window.MinArtVideoUI.handleVideoFile(droppedFile);
+      return;
+    }
     const handled = processClipboardData(e.dataTransfer, e);
-    if (!handled && e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleImageFile(e.dataTransfer.files[0]);
+    if (!handled && droppedFile) {
+      handleImageFile(droppedFile);
     }
   });
 
-  // Global window-level drag & drop so dropping anywhere on the page/canvas loads the image
+  // Global window-level drag & drop so dropping anywhere on the page/canvas routes to Video or Image tab
   window.addEventListener("dragover", (e) => {
     e.preventDefault();
   });
@@ -875,9 +881,26 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("drop", (e) => {
     e.preventDefault();
     dropzone.classList.remove("dragover");
+    const droppedFile = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (droppedFile && window.MinArtVideoUI && window.MinArtVideoUI.isVideoFile(droppedFile)) {
+      window.MinArtVideoUI.switchTab("video");
+      window.MinArtVideoUI.handleVideoFile(droppedFile);
+      return;
+    }
+    const videoWs = document.getElementById("videoTabWorkspace");
+    if (videoWs && videoWs.style.display !== "none" && droppedFile) {
+      window.MinArtVideoUI.switchTab("image");
+    }
     const handled = processClipboardData(e.dataTransfer, e);
-    if (!handled && e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleImageFile(e.dataTransfer.files[0]);
+    if (!handled && droppedFile) {
+      handleImageFile(droppedFile);
+    }
+  });
+
+  // Listen for image/.msch files routed from the Video tab
+  window.addEventListener("minart:openImageFile", (e) => {
+    if (e.detail && e.detail.file) {
+      handleImageFile(e.detail.file);
     }
   });
 

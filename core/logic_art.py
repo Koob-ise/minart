@@ -158,7 +158,10 @@ def generate_display_mlog(
     # Invert unique_colors lookup
     idx_to_info = {idx: (rgb, hex_str) for hex_str, (idx, rgb) in unique_colors.items()}
 
-    for c_idx, span_list in rects_by_color.items():
+    # Sort colors by rectangle count descending so dominant/background colors are drawn first
+    sorted_colors = sorted(rects_by_color.items(), key=lambda kv: len(kv[1]), reverse=True)
+
+    for c_idx, span_list in sorted_colors:
         (r, g, b), hex_str = idx_to_info[c_idx]
         instructions.append(f"draw color {r} {g} {b} 255 0 0")
         lines_since_flush += 1
@@ -303,27 +306,45 @@ def build_processor_display_schematic(
                 background_hex=bg_hex
             )
 
-            # Split across processors if instructions exceed limit
+            # Split across processors if instructions exceed limit, keeping each color intact when possible
             MAX_PER_PROC = 950
             chunks: List[List[str]] = []
-            if len(instructions) <= 1000:
+            if len(instructions) <= 999:
                 chunks.append(instructions)
             else:
-                curr_chunk: List[str] = []
-                active_color_inst = None
+                color_groups: List[List[str]] = []
+                cur_group: List[str] = []
                 for inst in instructions:
                     if inst == "stop":
                         continue
-                    if inst.startswith("draw color"):
-                        active_color_inst = inst
-                    if not curr_chunk and inst.startswith("draw rect") and active_color_inst:
-                        curr_chunk.append(active_color_inst)
-                    curr_chunk.append(inst)
-                    if len(curr_chunk) >= MAX_PER_PROC:
+                    if inst.startswith("draw color") and cur_group and not cur_group[-1].startswith("drawflush"):
+                        color_groups.append(cur_group)
+                        cur_group = [inst]
+                    else:
+                        cur_group.append(inst)
+                if cur_group:
+                    color_groups.append(cur_group)
+
+                curr_chunk: List[str] = []
+                for grp in color_groups:
+                    if curr_chunk and len(grp) <= MAX_PER_PROC and len(curr_chunk) + len(grp) > MAX_PER_PROC:
                         if curr_chunk[-1] != "drawflush display1":
                             curr_chunk.append("drawflush display1")
                         chunks.append(curr_chunk)
                         curr_chunk = []
+
+                    active_color_inst = None
+                    for inst in grp:
+                        if inst.startswith("draw color"):
+                            active_color_inst = inst
+                        if not curr_chunk and inst.startswith("draw rect") and active_color_inst:
+                            curr_chunk.append(active_color_inst)
+                        curr_chunk.append(inst)
+                        if len(curr_chunk) >= MAX_PER_PROC:
+                            if curr_chunk[-1] != "drawflush display1":
+                                curr_chunk.append("drawflush display1")
+                            chunks.append(curr_chunk)
+                            curr_chunk = []
                 if curr_chunk:
                     if curr_chunk[-1] != "drawflush display1":
                         curr_chunk.append("drawflush display1")
@@ -370,7 +391,7 @@ def build_processor_display_schematic(
                 dx = disp_center_x - px
                 dy = disp_center_y - py
                 links = [("display1", dx, dy)]
-                proc_code = "\n".join(chunk) + "\n"
+                proc_code = 'print "https://minart.koob.me"\n' + "\n".join(chunk) + "\n"
                 proc_data = build_processor_config(proc_code, links)
 
                 blocks.append(

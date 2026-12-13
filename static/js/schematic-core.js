@@ -842,7 +842,10 @@
     const instructions = [];
     let linesSinceFlush = 0;
 
-    for (const [cIdxStr, spanList] of Object.entries(rectsByColor)) {
+    // Sort colors by rectangle count descending so dominant/background colors are drawn first
+    const sortedColors = Object.entries(rectsByColor).sort((a, b) => b[1].length - a[1].length);
+
+    for (const [cIdxStr, spanList] of sortedColors) {
       const cIdx = parseInt(cIdxStr, 10);
       const { rgb } = idxToInfo[cIdx];
       const [r, g, b] = rgb;
@@ -1001,23 +1004,44 @@
 
           const { instructions } = generateDisplayMlog(subGrid, dispPixels, bgHex, 200, "stretch");
 
-          // Processor chunking (up to 950 per processor)
+          // Processor chunking: keep each color intact on a single processor whenever possible
           const MAX_PER_PROC = 950;
           const chunks = [];
-          if (instructions.length <= 1000) {
+          if (instructions.length <= 999) {
             chunks.push(instructions);
           } else {
-            let curr = [];
-            let activeColor = null;
+            // Group instructions into whole-color blocks first
+            const colorGroups = [];
+            let curGroup = [];
             for (const inst of instructions) {
               if (inst === "stop") continue;
-              if (inst.startsWith("draw color")) activeColor = inst;
-              if (!curr.length && inst.startsWith("draw rect") && activeColor) curr.push(activeColor);
-              curr.push(inst);
-              if (curr.length >= MAX_PER_PROC) {
+              if (inst.startsWith("draw color") && curGroup.length > 0 && !curGroup[curGroup.length - 1].startsWith("drawflush")) {
+                colorGroups.push(curGroup);
+                curGroup = [inst];
+              } else {
+                curGroup.push(inst);
+              }
+            }
+            if (curGroup.length > 0) colorGroups.push(curGroup);
+
+            let curr = [];
+            for (const grp of colorGroups) {
+              if (curr.length > 0 && grp.length <= MAX_PER_PROC && curr.length + grp.length > MAX_PER_PROC) {
                 if (curr[curr.length - 1] !== "drawflush display1") curr.push("drawflush display1");
                 chunks.push(curr);
                 curr = [];
+              }
+
+              let activeColor = null;
+              for (const inst of grp) {
+                if (inst.startsWith("draw color")) activeColor = inst;
+                if (!curr.length && inst.startsWith("draw rect") && activeColor) curr.push(activeColor);
+                curr.push(inst);
+                if (curr.length >= MAX_PER_PROC) {
+                  if (curr[curr.length - 1] !== "drawflush display1") curr.push("drawflush display1");
+                  chunks.push(curr);
+                  curr = [];
+                }
               }
             }
             if (curr.length) {
@@ -1052,7 +1076,7 @@
             occupied.add(`${px},${py}`);
             const dx = dispCx - px;
             const dy = dispCy - py;
-            const procCode = chunk.join("\n") + "\n";
+            const procCode = 'print "https://minart.koob.me"\n' + chunk.join("\n") + "\n";
             mlogChunks.push(procCode);
 
             const procConfigBytes = await buildProcessorConfig(procCode, [["display1", dx, dy]]);
