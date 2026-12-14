@@ -231,7 +231,16 @@ class ClientEngine {
       ctx.imageSmoothingQuality = "high";
     }
 
-    ctx.drawImage(sourceCanvas, 0, 0, w, h);
+    if (isDisplay && opts.keepAspect && sourceCanvas.width > 0 && sourceCanvas.height > 0) {
+      const scale = Math.min(w / sourceCanvas.width, h / sourceCanvas.height);
+      const dw = Math.max(1, Math.round(sourceCanvas.width * scale));
+      const dh = Math.max(1, Math.round(sourceCanvas.height * scale));
+      const dx = Math.floor((w - dw) / 2);
+      const dy = Math.floor((h - dh) / 2);
+      ctx.drawImage(sourceCanvas, dx, dy, dw, dh);
+    } else {
+      ctx.drawImage(sourceCanvas, 0, 0, w, h);
+    }
     const imgData = ctx.getImageData(0, 0, w, h);
     const data = imgData.data;
 

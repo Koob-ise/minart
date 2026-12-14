@@ -22,6 +22,7 @@ class SchematicRenderer {
 
     this.currentResult = null;
     this.sourceCanvas = null;
+    this.liveDisplayActive = false;
 
     this.onHoverCallback = null;
 
@@ -137,10 +138,6 @@ class SchematicRenderer {
             ctx.fillRect(0, 0, 32, 32);
           }
 
-          // 4. Draw authentic item icon nestled inside the central 18x18 display window
-          if (itemImg) {
-            ctx.drawImage(itemImg, 7, 7, 18, 18);
-          }
           return c;
         };
 
@@ -152,12 +149,11 @@ class SchematicRenderer {
         }
 
         for (const item of items) {
-          const itemImg = itemImages[item.name];
-          if (sorterImg && itemImg) {
-            this.sorterCompositeCache.set(`sorter:${item.name}`, createComposite(sorterImg, itemImg, item.hex, false));
+          if (sorterImg) {
+            this.sorterCompositeCache.set(`sorter:${item.name}`, createComposite(sorterImg, null, item.hex, false));
           }
-          if (invertedImg && itemImg) {
-            this.sorterCompositeCache.set(`inverted-sorter:${item.name}`, createComposite(invertedImg, itemImg, item.hex, true));
+          if (invertedImg) {
+            this.sorterCompositeCache.set(`inverted-sorter:${item.name}`, createComposite(invertedImg, null, item.hex, true));
           }
         }
 
@@ -237,7 +233,9 @@ class SchematicRenderer {
   }
 
   zoom(factor) {
-    const newScale = Math.max(1, Math.min(64, this.scale * factor));
+    const isDisplaySim = this.currentResult && (this.currentResult.blockType === "display-micro" || this.currentResult.blockType === "large-display") && this.viewMode === "simulation";
+    const maxScale = isDisplaySim ? 16 : 64;
+    const newScale = Math.max(1, Math.min(maxScale, this.scale * factor));
     this.scale = newScale;
     this.render();
   }
@@ -422,9 +420,10 @@ class SchematicRenderer {
             const compX = gx * singleDispSize + screenPxX;
             const compY = (dInfo.rows - 1 - gy) * singleDispSize + screenPxY;
 
-            let cellVal = "Пиксель дисплея";
+            const lang = window.MinArtI18n ? window.MinArtI18n.getLanguage() : "en";
+            let cellVal = lang === "ru" ? "Пиксель дисплея" : "Display Pixel";
             let hexColor = "#12141a";
-            if (this.currentResult.pixelGrid && this.currentResult.pixelGrid[compY] && this.currentResult.pixelGrid[compY][compX]) {
+            if (!this.liveDisplayActive && this.currentResult.pixelGrid && this.currentResult.pixelGrid.length === dInfo.totalDispH && this.currentResult.pixelGrid[compY] && this.currentResult.pixelGrid[compY][compX]) {
               cellVal = this.currentResult.pixelGrid[compY][compX];
               hexColor = this.currentResult.colorGrid[compY][compX];
             }
@@ -613,68 +612,70 @@ class SchematicRenderer {
         this._offscreenDisplayCanvas.width = renderW;
         this._offscreenDisplayCanvas.height = renderH;
       }
-      const offCtx = this._offscreenDisplayCanvas.getContext("2d");
-      const imgData = offCtx.createImageData(renderW, renderH);
-      const data32 = new Uint32Array(imgData.data.buffer);
-      // Fill background #12141a (0xFF1a1412 in little-endian ABGR)
-      data32.fill(0xFF1a1412);
+      if (!this.liveDisplayActive) {
+        const offCtx = this._offscreenDisplayCanvas.getContext("2d");
+        const imgData = offCtx.createImageData(renderW, renderH);
+        const data32 = new Uint32Array(imgData.data.buffer);
+        // Fill background #12141a (0xFF1a1412 in little-endian ABGR)
+        data32.fill(0xFF1a1412);
 
-      const hexCache = new Map();
-      const parseHexToAbgr = (hex) => {
-        if (!hex) return 0xFF1a1412;
-        let val = hexCache.get(hex);
-        if (val !== undefined) return val;
-        const r = parseInt(hex.slice(1, 3), 16) || 0;
-        const g = parseInt(hex.slice(3, 5), 16) || 0;
-        const b = parseInt(hex.slice(5, 7), 16) || 0;
-        val = (255 << 24) | (b << 16) | (g << 8) | r;
-        hexCache.set(hex, val);
-        return val;
-      };
+        const hexCache = new Map();
+        const parseHexToAbgr = (hex) => {
+          if (!hex) return 0xFF1a1412;
+          let val = hexCache.get(hex);
+          if (val !== undefined) return val;
+          const r = parseInt(hex.slice(1, 3), 16) || 0;
+          const g = parseInt(hex.slice(3, 5), 16) || 0;
+          const b = parseInt(hex.slice(5, 7), 16) || 0;
+          val = (255 << 24) | (b << 16) | (g << 8) | r;
+          hexCache.set(hex, val);
+          return val;
+        };
 
-      if (displayInfo.fitMode === "contain") {
-        const offX = displayInfo.offsetX;
-        const offY = displayInfo.offsetY;
-        const scale = displayInfo.scale;
-        for (let y = 0; y < h; y++) {
-          for (let x = 0; x < w; x++) {
-            const hex = colorGrid[y][x];
-            if (!hex) continue;
-            const abgr = parseHexToAbgr(hex);
-            const startX = Math.max(0, Math.min(renderW, Math.round(offX + x * scale)));
-            const startY = Math.max(0, Math.min(renderH, Math.round(offY + y * scale)));
-            const endX = Math.max(0, Math.min(renderW, Math.round(offX + (x + 1) * scale)));
-            const endY = Math.max(0, Math.min(renderH, Math.round(offY + (y + 1) * scale)));
-            for (let py = startY; py < endY; py++) {
-              const row = py * renderW;
-              for (let px = startX; px < endX; px++) {
-                data32[row + px] = abgr;
+        if (displayInfo.fitMode === "contain") {
+          const offX = displayInfo.offsetX;
+          const offY = displayInfo.offsetY;
+          const scale = displayInfo.scale;
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const hex = colorGrid[y][x];
+              if (!hex) continue;
+              const abgr = parseHexToAbgr(hex);
+              const startX = Math.max(0, Math.min(renderW, Math.round(offX + x * scale)));
+              const startY = Math.max(0, Math.min(renderH, Math.round(offY + y * scale)));
+              const endX = Math.max(0, Math.min(renderW, Math.round(offX + (x + 1) * scale)));
+              const endY = Math.max(0, Math.min(renderH, Math.round(offY + (y + 1) * scale)));
+              for (let py = startY; py < endY; py++) {
+                const row = py * renderW;
+                for (let px = startX; px < endX; px++) {
+                  data32[row + px] = abgr;
+                }
+              }
+            }
+          }
+        } else {
+          const stepX = renderW / w;
+          const stepY = renderH / h;
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const hex = colorGrid[y][x];
+              if (!hex) continue;
+              const abgr = parseHexToAbgr(hex);
+              const startX = Math.max(0, Math.min(renderW, Math.round(x * stepX)));
+              const startY = Math.max(0, Math.min(renderH, Math.round(y * stepY)));
+              const endX = Math.max(0, Math.min(renderW, Math.round((x + 1) * stepX)));
+              const endY = Math.max(0, Math.min(renderH, Math.round((y + 1) * stepY)));
+              for (let py = startY; py < endY; py++) {
+                const row = py * renderW;
+                for (let px = startX; px < endX; px++) {
+                  data32[row + px] = abgr;
+                }
               }
             }
           }
         }
-      } else {
-        const stepX = renderW / w;
-        const stepY = renderH / h;
-        for (let y = 0; y < h; y++) {
-          for (let x = 0; x < w; x++) {
-            const hex = colorGrid[y][x];
-            if (!hex) continue;
-            const abgr = parseHexToAbgr(hex);
-            const startX = Math.max(0, Math.min(renderW, Math.round(x * stepX)));
-            const startY = Math.max(0, Math.min(renderH, Math.round(y * stepY)));
-            const endX = Math.max(0, Math.min(renderW, Math.round((x + 1) * stepX)));
-            const endY = Math.max(0, Math.min(renderH, Math.round((y + 1) * stepY)));
-            for (let py = startY; py < endY; py++) {
-              const row = py * renderW;
-              for (let px = startX; px < endX; px++) {
-                data32[row + px] = abgr;
-              }
-            }
-          }
-        }
+        offCtx.putImageData(imgData, 0, 0);
       }
-      offCtx.putImageData(imgData, 0, 0);
 
       // Simulation mode for display schematic: renders the in-game schematic with bezels & processors
       if (this.viewMode === "simulation" && this.currentResult.blocks) {
@@ -1036,8 +1037,8 @@ class SchematicRenderer {
       const t = b.blockType || b.block_type;
       if (b.size) return b.size;
       if (t === "large-logic-display") return 6;
-      if (t === "logic-display") return 3;
-      if (t === "logic-processor") return 2;
+      if (t === "logic-display" || t === "hyper-processor" || t === "overdrive-dome") return 3;
+      if (t === "logic-processor" || t === "memory-bank" || t === "overdrive-projector") return 2;
       return 1;
     };
 
@@ -1047,7 +1048,7 @@ class SchematicRenderer {
       const t = b.blockType || b.block_type;
       if (t === "logic-display" || t === "large-logic-display") {
         displays.push(b);
-      } else {
+      } else if (t === "micro-processor" || t === "logic-processor" || t === "hyper-processor") {
         processors.push(b);
       }
     }
@@ -1135,8 +1136,9 @@ class SchematicRenderer {
     // 3. Draw Memory Cells (if any)
     const memCellSprite = this.blockSprites && this.blockSprites["memory-cell"];
     for (const b of blocks) {
-      if (b.block_type === "memory-cell" || b.block_type === "memory-bank") {
-        const mSize = b.block_type === "memory-bank" ? 2 : 1;
+      const t = b.blockType || b.block_type;
+      if (t === "memory-cell" || t === "memory-bank") {
+        const mSize = t === "memory-bank" ? 2 : 1;
         const mTileX0 = b.x - Math.floor((mSize - 1) / 2);
         const mTileY0 = b.y - Math.floor((mSize - 1) / 2);
         const bx = mTileX0 * tileSize;
@@ -1193,16 +1195,18 @@ class SchematicRenderer {
       return;
     }
 
-    const dispSprite = this.blockSprites && (w >= tileSize * 5 ? this.blockSprites["large-logic-display"] : this.blockSprites["logic-display"]);
+    const isLargeDisp = (w >= tileSize * 5);
+    const dispSprite = this.blockSprites && (isLargeDisp ? this.blockSprites["large-logic-display"] : this.blockSprites["logic-display"]);
     if (dispSprite) {
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(dispSprite, x, y, w, h);
-      const bezel = Math.max(3, Math.floor(w * 0.08));
+      const bezel = Math.max(2, Math.round(w * (isLargeDisp ? (8 / 192) : (8 / 96))));
       const innerX = x + bezel;
       const innerY = y + bezel;
       const innerW = w - bezel * 2;
       const innerH = h - bezel * 2;
       if (screenCanvas) {
+        ctx.imageSmoothingEnabled = false;
         ctx.drawImage(screenCanvas, sx, sy, sw, sh, innerX, innerY, innerW, innerH);
       }
       return;

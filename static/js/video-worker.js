@@ -8,7 +8,7 @@
 /* global importScripts, MindustryCore, MinArtVideoEngine */
 "use strict";
 
-importScripts("schematic-core.js");
+importScripts("schematic-core.js?v=20261214l");
 importScripts("video-engine.js");
 
 const { MindustrySchematic, buildProcessorConfig, uint8ArrayToBase64 } = MindustryCore;
@@ -425,11 +425,13 @@ self.onmessage = async function (e) {
 
     const mschBytes = await schem.toMschBytes();
     const b64 = uint8ArrayToBase64(mschBytes);
+    const schemacode = schem.toSchemacode();
 
     self.postMessage({
       type: "done",
       mschBytes: mschBytes.buffer,
       base64: b64,
+      schemacode,
       stats: {
         totalProcs: 1 + numWorkers,
         workers: numWorkers,

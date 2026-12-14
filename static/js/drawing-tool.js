@@ -886,12 +886,14 @@
 
       try {
         const schemData = await window.MindustryCore.generateClientSchematicData(
-          opts,
           this.latestResult,
-          "minart-drawing",
-          ["art", "pixelart"]
+          {
+            ...opts,
+            schematicName: "minart-drawing",
+            schematicTags: ["art", "pixelart"]
+          }
         );
-        await navigator.clipboard.writeText(schemData.b64);
+        await navigator.clipboard.writeText(schemData.schematic_base64);
 
         const copyBtn = document.getElementById("studioCopyMschBtn");
         const lang = window.MinArtI18n ? window.MinArtI18n.getLanguage() : "en";
@@ -935,10 +937,12 @@
 
       try {
         const schemData = await window.MindustryCore.generateClientSchematicData(
-          opts,
           this.latestResult,
-          "minart-drawing",
-          ["art", "pixelart"]
+          {
+            ...opts,
+            schematicName: "minart-drawing",
+            schematicTags: ["art", "pixelart"]
+          }
         );
         window.MindustryCore.downloadMschBytes(schemData.mschBytes, "minart-drawing.msch");
         if (this.showToastCallback) {

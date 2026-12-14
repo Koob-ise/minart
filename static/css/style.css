@@ -2309,24 +2309,37 @@ input[type="range"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 26px;
+  padding: 16px;
   background-image: url("/static/assets/sprites/large-logic-display.png");
   background-size: 100% 100%;
   background-repeat: no-repeat;
   image-rendering: pixelated;
-  border-radius: 6px;
+  border-radius: 4px;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+}
+
+.video-display-housing.schematic-mode {
+  padding: 0;
+  background-image: none;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: #10131c;
 }
 
 #videoPreviewCanvas {
   position: static;
   transform: none;
-  width: 332px;
-  height: 332px;
+  width: 352px;
+  height: 352px;
   max-width: 100%;
   aspect-ratio: 1 / 1;
   image-rendering: pixelated;
   background: #565666;
+}
+
+.video-display-housing.schematic-mode #videoPreviewCanvas {
+  width: 440px;
+  height: 440px;
 }
 
 .video-empty-overlay {

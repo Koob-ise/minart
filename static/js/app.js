@@ -143,26 +143,29 @@ document.addEventListener("DOMContentLoaded", () => {
   const defaultCopyMlogHTML = copyMlogBtn ? copyMlogBtn.innerHTML : "";
 
   function setSchematicOutputLoading(isLoading) {
+    const lang = window.MinArtI18n ? window.MinArtI18n.getLanguage() : "en";
+    const t = (k, f) => window.MinArtI18n ? window.MinArtI18n.t(k, f) : (f || k);
     if (isLoading) {
       // Hide old code completely so user cannot copy obsolete schematic
       b64CodeArea.value = "";
-      b64CodeArea.placeholder = "⏳ Генерация новой схемы...";
+      b64CodeArea.placeholder = lang === "ru" ? "⏳ Генерация новой схемы..." : "⏳ Generating schematic...";
       b64CodeArea.classList.add("loading-code");
 
       schemacodeArea.value = "";
-      schemacodeArea.placeholder = "⏳ Генерация Schemacode...";
+      schemacodeArea.placeholder = lang === "ru" ? "⏳ Генерация Schemacode..." : "⏳ Generating Schemacode...";
       schemacodeArea.classList.add("loading-code");
 
       if (mlogArea) {
         mlogArea.value = "";
-        mlogArea.placeholder = "⏳ Генерация MLOG...";
+        mlogArea.placeholder = lang === "ru" ? "⏳ Генерация MLOG..." : "⏳ Generating MLOG...";
         mlogArea.classList.add("loading-code");
       }
 
+      const genLabel = lang === "ru" ? "⏳ Генерация..." : "⏳ Generating...";
       if (copyB64Btn) {
         copyB64Btn.disabled = true;
         copyB64Btn.classList.add("btn-disabled");
-        copyB64Btn.innerHTML = `<span>⏳ Генерация...</span>`;
+        copyB64Btn.innerHTML = `<span>${genLabel}</span>`;
       }
       if (downloadMschBtn) {
         downloadMschBtn.disabled = true;
@@ -171,7 +174,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (copySchemacodeBtn) {
         copySchemacodeBtn.disabled = true;
         copySchemacodeBtn.classList.add("btn-disabled");
-        copySchemacodeBtn.innerHTML = `<span>⏳ Генерация...</span>`;
+        copySchemacodeBtn.innerHTML = `<span>${genLabel}</span>`;
       }
       if (downloadSdfBtn) {
         downloadSdfBtn.disabled = true;
@@ -180,7 +183,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (copyMlogBtn) {
         copyMlogBtn.disabled = true;
         copyMlogBtn.classList.add("btn-disabled");
-        copyMlogBtn.innerHTML = `<span>⏳ Генерация...</span>`;
+        copyMlogBtn.innerHTML = `<span>${genLabel}</span>`;
       }
     } else {
       b64CodeArea.classList.remove("loading-code");
@@ -190,7 +193,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (copyB64Btn) {
         copyB64Btn.disabled = false;
         copyB64Btn.classList.remove("btn-disabled");
-        copyB64Btn.innerHTML = defaultCopyB64HTML;
+        copyB64Btn.innerHTML = `<span>${t("output.b64.copy", "Copy for Game")}</span>`;
       }
       if (downloadMschBtn) {
         downloadMschBtn.disabled = false;
@@ -199,7 +202,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (copySchemacodeBtn) {
         copySchemacodeBtn.disabled = false;
         copySchemacodeBtn.classList.remove("btn-disabled");
-        copySchemacodeBtn.innerHTML = defaultCopySchemacodeHTML;
+        copySchemacodeBtn.innerHTML = `<span>${t("output.sdf.copy", "Copy Schemacode")}</span>`;
       }
       if (downloadSdfBtn) {
         downloadSdfBtn.disabled = false;
@@ -208,7 +211,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (copyMlogBtn) {
         copyMlogBtn.disabled = false;
         copyMlogBtn.classList.remove("btn-disabled");
-        copyMlogBtn.innerHTML = defaultCopyMlogHTML;
+        copyMlogBtn.innerHTML = `<span>${t("output.mlog.copy", "Copy MLOG")}</span>`;
       }
     }
   }
@@ -432,6 +435,10 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       // Immediately clear and show loading in code areas so user clearly sees new image is converting
+      if (mlogSim) mlogSim.stop();
+      renderer.liveDisplayActive = false;
+      if (logicSimBar) logicSimBar.style.display = "none";
+
       b64CodeArea.value = "";
       b64CodeArea.placeholder = "⏳ Генерация схемы из нового изображения...";
       b64CodeArea.classList.add("loading-code");
@@ -665,7 +672,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (data.schematic_width) renderer.currentResult.schematicWidth = data.schematic_width;
         if (data.schematic_height) renderer.currentResult.schematicHeight = data.schematic_height;
         renderer.render();
-        renderItemBreakdown(clientResult.itemCounts, opts.blockType, data.blocks);
+        renderItemBreakdown(data.item_counts || renderer.currentResult.itemCounts, opts.blockType, data.blocks);
       }
     } catch (err) {
       console.warn("Client schematic calculation error, falling back to server:", err);
@@ -768,7 +775,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (data.schematic_width) renderer.currentResult.schematicWidth = data.schematic_width;
         if (data.schematic_height) renderer.currentResult.schematicHeight = data.schematic_height;
         renderer.render();
-        renderItemBreakdown(clientResult.itemCounts, opts.blockType, data.blocks);
+        renderItemBreakdown(data.item_counts || renderer.currentResult.itemCounts, opts.blockType, data.blocks);
       }
     } catch (err) {
       if (err.name === "AbortError") return;
@@ -930,8 +937,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Keyboard paste listener (Ctrl+V) anywhere on the page
   window.addEventListener("paste", (e) => {
-    const targetTag = e.target ? e.target.tagName : "";
-    const isTextEdit = (targetTag === "TEXTAREA" || (targetTag === "INPUT" && e.target.type === "text"));
+    const target = e.target;
+    if (target && (
+      target.id === "modalSchematicInput" ||
+      target.id === "schemacodeArea" ||
+      target.id === "mlogArea" ||
+      (schematicModal && schematicModal.style.display !== "none" && target.closest("#schematicModal"))
+    )) {
+      return;
+    }
+
+    const imageWorkspace = document.getElementById("imageTabWorkspace");
+    if (imageWorkspace && imageWorkspace.style.display === "none") {
+      return;
+    }
+
+    const targetTag = target ? target.tagName : "";
+    const isTextEdit = (targetTag === "TEXTAREA" || (targetTag === "INPUT" && target.type === "text"));
 
     const cbd = e.clipboardData || window.clipboardData;
     if (!cbd) return;
@@ -942,6 +964,50 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
   });
+
+  // Logic / Player Simulator for Schematic Viewer
+  const logicSimBar = document.getElementById("logicSimBar");
+  const simPlayBtn = document.getElementById("simPlayBtn");
+  const simResetBtn = document.getElementById("simResetBtn");
+  const simOverdriveChk = document.getElementById("simOverdriveChk");
+  const simStatusText = document.getElementById("simStatusText");
+  const applySchemacodeBtn = document.getElementById("applySchemacodeBtn");
+
+  const mlogSim = window.MlogSimulator ? new window.MlogSimulator() : null;
+  if (mlogSim) {
+    mlogSim.onStateChange = (st) => {
+      if (simPlayBtn) {
+        simPlayBtn.textContent = st.running ? "⏸ Pause" : "▶ Run";
+        simPlayBtn.classList.toggle("btn-cyan", st.running);
+        simPlayBtn.classList.toggle("btn-primary", !st.running);
+      }
+      if (simStatusText) {
+        const speedLabel = st.overdrive ? "300+ ips (2.5×)" : "120+ ips";
+        simStatusText.textContent = st.running
+          ? `Playing • ${st.procCount} procs • ${speedLabel}`
+          : `Ready • ${st.procCount} procs`;
+      }
+    };
+  }
+  if (simPlayBtn && mlogSim) {
+    simPlayBtn.addEventListener("click", () => {
+      if (mlogSim.running) mlogSim.stop();
+      else mlogSim.start();
+    });
+  }
+  if (simResetBtn && mlogSim) {
+    simResetBtn.addEventListener("click", () => mlogSim.reset());
+  }
+  if (simOverdriveChk && mlogSim) {
+    simOverdriveChk.addEventListener("change", () => mlogSim.setOverdrive(simOverdriveChk.checked));
+  }
+  if (applySchemacodeBtn && schemacodeArea) {
+    applySchemacodeBtn.addEventListener("click", () => {
+      const raw = schemacodeArea.value.trim();
+      if (!raw) return;
+      loadSchematicData(raw);
+    });
+  }
 
   // Dedicated Paste Button (uses Async Clipboard API)
   const pasteClipboardBtn = document.getElementById("pasteClipboardBtn");
@@ -1012,7 +1078,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const activePill = document.querySelector(".preset-pill.active");
+    const activePill = document.querySelector("#singlePresetsBar .preset-pill.active");
 
     if (locked) {
       // Re-apply aspect ratio constraints
@@ -1226,10 +1292,27 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  blockTypeSelect.addEventListener("change", () => {
+  let savedSingleState = {
+    width: "32",
+    height: "32",
+    dither: "floyd_steinberg",
+    resample: "bilinear",
+    wasMultiBlock: false
+  };
+
+  function syncBlockTypeUI(preserveDims = false) {
     const val = blockTypeSelect.value;
+    const lang = window.MinArtI18n ? window.MinArtI18n.getLanguage() : "en";
     const isMultiBlock = (val === "canvas" || val === "large-canvas" || val === "display-micro" || val === "large-display");
     const isDisplay = (val === "display-micro" || val === "large-display");
+
+    if (!preserveDims && !savedSingleState.wasMultiBlock && isMultiBlock) {
+      savedSingleState.width = widthInput.value;
+      savedSingleState.height = heightInput.value;
+      savedSingleState.dither = ditherSelect.value;
+      savedSingleState.resample = resampleSelect.value;
+    }
+    savedSingleState.wasMultiBlock = isMultiBlock;
 
     if (multiBlockGridGroup) {
       multiBlockGridGroup.style.display = isMultiBlock ? "block" : "none";
@@ -1241,36 +1324,50 @@ document.addEventListener("DOMContentLoaded", () => {
       singleDimensionRow.style.display = isMultiBlock ? "none" : "flex";
     }
 
-    if (isDisplay) {
+    if (isDisplay && !preserveDims) {
       ditherSelect.value = "none";
+      if (sourceCanvas && Math.max(sourceCanvas.width, sourceCanvas.height) <= 64) {
+        resampleSelect.value = "nearest";
+      }
     }
 
     if (val === "display-micro") {
-      if (gridSelectorTitle) gridSelectorTitle.textContent = "Видеостена микро-дисплеев (80×80 px)";
+      if (gridSelectorTitle) gridSelectorTitle.textContent = lang === "ru" ? "Видеостена микро-дисплеев (80×80 px)" : "Logic Display Wall (80×80 px)";
       widthInput.max = "640";
       heightInput.max = "640";
     } else if (val === "large-display") {
-      if (gridSelectorTitle) gridSelectorTitle.textContent = "Видеостена больших дисплеев (176×176 px)";
+      if (gridSelectorTitle) gridSelectorTitle.textContent = lang === "ru" ? "Видеостена больших дисплеев (176×176 px)" : "Large Display Wall (176×176 px)";
       widthInput.max = "1408";
       heightInput.max = "1408";
     } else if (val === "canvas") {
-      if (gridSelectorTitle) gridSelectorTitle.textContent = "Сетка холстов (12×12 px)";
+      if (gridSelectorTitle) gridSelectorTitle.textContent = lang === "ru" ? "Сетка холстов (12×12 px)" : "Canvas Grid (12×12 px)";
       widthInput.max = "192";
       heightInput.max = "192";
     } else if (val === "large-canvas") {
-      if (gridSelectorTitle) gridSelectorTitle.textContent = "Сетка больших холстов (24×24 px)";
+      if (gridSelectorTitle) gridSelectorTitle.textContent = lang === "ru" ? "Сетка больших холстов (24×24 px)" : "Large Canvas Grid (24×24 px)";
       widthInput.max = "192";
       heightInput.max = "192";
     } else {
       widthInput.max = "128";
       heightInput.max = "128";
-      if (parseInt(widthInput.value) > 128) widthInput.value = 32;
-      if (parseInt(heightInput.value) > 128) heightInput.value = 32;
+      if (!preserveDims) {
+        widthInput.value = savedSingleState.width || "32";
+        heightInput.value = savedSingleState.height || "32";
+        ditherSelect.value = savedSingleState.dither || "floyd_steinberg";
+        resampleSelect.value = savedSingleState.resample || "bilinear";
+        if (parseInt(widthInput.value) > 128) widthInput.value = 32;
+        if (parseInt(heightInput.value) > 128) heightInput.value = 32;
+      }
     }
 
     updateToolbarButtonsVisibility();
     updateGridLabels();
     populatePaletteUI();
+  }
+
+  blockTypeSelect.addEventListener("change", () => {
+    syncBlockTypeUI(false);
+    if (typeof renderer.resetView === "function") renderer.resetView();
     updateConversion(true);
   });
 
@@ -1374,10 +1471,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   copySchemacodeBtn.addEventListener("click", () => {
     if (!schemacodeArea.value) return;
-    const t = (k, f) => window.MinArtI18n ? window.MinArtI18n.t(k, f) : (f || k);
     const lang = window.MinArtI18n ? window.MinArtI18n.getLanguage() : "en";
     navigator.clipboard.writeText(schemacodeArea.value).then(() => {
       showToast(lang === "ru" ? "Schemacode скопирован! Готов для Mindcode" : "Schemacode copied! Ready for Mindcode", "📝");
+    }).catch(() => {
+      schemacodeArea.select();
+      document.execCommand("copy");
+      showToast(lang === "ru" ? "Schemacode скопирован!" : "Schemacode copied!", "📝");
     });
   });
 
@@ -1657,8 +1757,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (schematicTagInput) {
       schematicTagInput.value = (res.schematic_tags || []).join(", ");
-      if (typeof updateTagQuickPicks === "function") {
-        updateTagQuickPicks();
+      if (typeof syncTagQuickPicks === "function") {
+        syncTagQuickPicks();
       }
     }
 
@@ -1669,19 +1769,21 @@ document.addEventListener("DOMContentLoaded", () => {
     // 3. Update Block Type if recognized
     if (blockTypeSelect && res.block_type) {
       blockTypeSelect.value = res.block_type;
+      syncBlockTypeUI(true);
     }
 
     // 4. Update Stats
+    const lang = window.MinArtI18n ? window.MinArtI18n.getLanguage() : "en";
     if (statDimensions) statDimensions.textContent = `${res.width} × ${res.height}`;
     if (statBlocks) statBlocks.textContent = res.total_blocks.toLocaleString();
     if (statAir) statAir.textContent = res.total_air.toLocaleString();
     const blockLabelEl = statBlocksLabel || (statBlocks ? statBlocks.previousElementSibling : null);
     if (blockLabelEl) {
-      if (res.block_type === "illuminator") blockLabelEl.textContent = "Источников света:";
-      else if (res.block_type === "canvas") blockLabelEl.textContent = "Холстов 12×12:";
-      else if (res.block_type === "large-canvas") blockLabelEl.textContent = "Больших холстов 24×24:";
-      else if (res.block_type === "display-micro" || res.block_type === "large-display") blockLabelEl.textContent = "Схема экранов:";
-      else blockLabelEl.textContent = "Сортировщиков:";
+      if (res.block_type === "illuminator") blockLabelEl.textContent = lang === "ru" ? "Источников света:" : "Illuminators:";
+      else if (res.block_type === "canvas") blockLabelEl.textContent = lang === "ru" ? "Холстов 12×12:" : "Canvases (12×12):";
+      else if (res.block_type === "large-canvas") blockLabelEl.textContent = lang === "ru" ? "Больших холстов 24×24:" : "Large Canvases (24×24):";
+      else if (res.block_type === "display-micro" || res.block_type === "large-display") blockLabelEl.textContent = lang === "ru" ? "Схема экранов:" : "Display Blocks:";
+      else blockLabelEl.textContent = lang === "ru" ? "Сортировщиков:" : "Sorters:";
     }
 
     // 5. Update Item Breakdown Chips
@@ -1701,13 +1803,31 @@ document.addEventListener("DOMContentLoaded", () => {
     setSchematicOutputLoading(false);
 
     // 7. Render on Canvas & Reset View
+    if (mlogSim) {
+      mlogSim.stop();
+      renderer.liveDisplayActive = false;
+    }
     renderer.setData(res, null);
+    if (mlogSim) {
+      mlogSim.loadSchematic(res.blocks || [], renderer);
+      if (mlogSim.hasLogic) {
+        if (logicSimBar) logicSimBar.style.display = "flex";
+        renderer.viewMode = "simulation";
+        renderer.render();
+        viewBtns.forEach(b => b.classList.toggle("active", b.dataset.mode === "simulation"));
+      } else {
+        if (logicSimBar) logicSimBar.style.display = "none";
+      }
+    }
     renderer.resetView();
 
     // 8. Close Modal if open
     closeSchematicModal();
 
-    showToast(`Схема "${res.schematic_name}" (${res.width}×${res.height}, блоков: ${res.total_blocks}) загружена!`, "✅");
+    const toastMsg = lang === "ru"
+      ? `Схема "${res.schematic_name}" (${res.width}×${res.height}, блоков: ${res.total_blocks}) загружена!`
+      : `Schematic "${res.schematic_name}" (${res.width}×${res.height}, blocks: ${res.total_blocks}) loaded!`;
+    showToast(toastMsg, "✅");
   }
 
   // Initialize Drawing Studio
@@ -1732,6 +1852,7 @@ document.addEventListener("DOMContentLoaded", () => {
         heightInput.value = data.height;
         if (blockTypeSelect && data.blockType) {
           blockTypeSelect.value = data.blockType;
+          syncBlockTypeUI(true);
         }
         if (ditherSelect) {
           ditherSelect.value = "none";
@@ -1761,8 +1882,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Language Change Listener
   window.addEventListener("minartLanguageChanged", () => {
-    updateGridLabels();
-    populatePaletteUI();
+    syncBlockTypeUI(true);
     if (sourceImage) {
       updateConversion(false);
     }

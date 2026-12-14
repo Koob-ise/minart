@@ -138,6 +138,7 @@
       "output.b64.hint": "Copy this code and in game press: <b>Schematics (T) → Import from Clipboard</b>",
       "output.sdf.title": "Mindcode Schemacode Source",
       "output.sdf.copy": "Copy Schemacode",
+      "output.sdf.hint": "Compatible with <b>Mindcode CLI</b> compiler and <b>mindcode.herokuapp.com</b>",
       "output.mlog.title": "Logic Display Microcode (MLOG)",
       "output.mlog.copy": "Copy MLOG",
       "output.mlog.hint": "Paste into processor in game. Multi-display walls automatically link processors to their screens.",
@@ -435,6 +436,7 @@
       "output.b64.hint": "Скопируйте и в игре нажмите: <b>Схемы (T) → Импорт из буфера обмена</b>",
       "output.sdf.title": "Исходный код Schemacode (Mindcode)",
       "output.sdf.copy": "Копировать Schemacode",
+      "output.sdf.hint": "Совместимо с компилятором <b>Mindcode CLI</b> и <b>mindcode.herokuapp.com</b>",
       "output.mlog.title": "Код процессора Logic Display (MLOG)",
       "output.mlog.copy": "Копировать MLOG",
       "output.mlog.hint": "Вставьте в процессор в игре. Для видеостен процессоры связываются автоматически.",
@@ -649,6 +651,13 @@
       if (text) {
         if (text.includes("<") && text.includes(">")) {
           el.innerHTML = text;
+        } else if (el.querySelector("svg")) {
+          const textNodes = Array.from(el.childNodes).filter(n => n.nodeType === Node.TEXT_NODE && n.nodeValue.trim().length > 0);
+          if (textNodes.length > 0) {
+            textNodes[textNodes.length - 1].nodeValue = " " + text;
+          } else {
+            el.appendChild(document.createTextNode(" " + text));
+          }
         } else {
           el.textContent = text;
         }
