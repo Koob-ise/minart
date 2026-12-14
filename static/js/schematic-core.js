@@ -52,6 +52,46 @@
     ITEMS_BY_ID[item.id] = item;
   }
 
+  // Official Mindustry v7/v8 block construction resource costs
+  const BLOCK_BUILD_COSTS = {
+    "sorter": { copper: 2, lead: 2 },
+    "inverted-sorter": { copper: 2, lead: 2 },
+    "illuminator": { lead: 8, graphite: 12, silicon: 8 },
+    "canvas": { silicon: 10, beryllium: 10 },
+    "large-canvas": { silicon: 20, beryllium: 20 },
+    "logic-display": { lead: 100, silicon: 50, metaglass: 50 },
+    "large-logic-display": { lead: 200, silicon: 150, metaglass: 100, "phase-fabric": 75 },
+    "micro-processor": { copper: 90, lead: 50, silicon: 50 },
+    "logic-processor": { lead: 320, silicon: 80, graphite: 60, thorium: 50 },
+    "memory-cell": { graphite: 30, silicon: 30 },
+    "memory-bank": { graphite: 80, silicon: 80, "phase-fabric": 30 }
+  };
+
+  function computeBuildCost(blocks, fallbackCounts = null) {
+    const totals = {};
+    if (Array.isArray(blocks) && blocks.length > 0) {
+      for (const b of blocks) {
+        const bType = b.block_type || "sorter";
+        const cost = BLOCK_BUILD_COSTS[bType];
+        if (!cost) continue;
+        for (const [res, amt] of Object.entries(cost)) {
+          totals[res] = (totals[res] || 0) + amt;
+        }
+      }
+      return totals;
+    }
+    if (fallbackCounts && typeof fallbackCounts === "object") {
+      for (const [bType, count] of Object.entries(fallbackCounts)) {
+        const cost = BLOCK_BUILD_COSTS[bType];
+        if (!cost || !count) continue;
+        for (const [res, amt] of Object.entries(cost)) {
+          totals[res] = (totals[res] || 0) + amt * count;
+        }
+      }
+    }
+    return totals;
+  }
+
   // --- Binary Serialization Helpers ---
 
   const textEncoder = new TextEncoder();
@@ -1368,6 +1408,8 @@
     ITEMS,
     ITEMS_BY_NAME,
     ITEMS_BY_ID,
+    BLOCK_BUILD_COSTS,
+    computeBuildCost,
     writeUtf,
     readUtf,
     packPosition,

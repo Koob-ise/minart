@@ -179,7 +179,7 @@
       "footer.mindcode": "Inspired by Mindcode",
 
       // Item Breakdown & Pixel Inspector
-      "breakdown.title": "Used Mindustry Items:",
+      "breakdown.title": "Build Cost (Resources):",
       "breakdown.illuminator": "💡 Full-color RGB lighting (TrueColor 24-bit)",
       "breakdown.display": "🖥️ Digital video screen TrueColor RGB (MLOG draw rect / draw color)",
       "pixel.air": "Empty (Air)",
@@ -476,7 +476,7 @@
       "footer.mindcode": "Вдохновлено Mindcode",
 
       // Item Breakdown & Pixel Inspector
-      "breakdown.title": "Использованные предметы:",
+      "breakdown.title": "Ресурсы для постройки:",
       "breakdown.illuminator": "💡 Полноцветная RGB-подсветка (TrueColor 24-bit)",
       "breakdown.display": "🖥️ Цифровой видеоэкран TrueColor RGB (MLOG draw rect / draw color)",
       "pixel.air": "Пусто (Воздух)",

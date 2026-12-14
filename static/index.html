@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mindustry Sorter Art Generator | Mindcode Compatible</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23d99d73'/><text x='50' y='70' font-size='60' text-anchor='middle' fill='%2312141a' font-family='sans-serif' font-weight='bold'>M</text></svg>">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261214">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261214b">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -752,7 +752,9 @@
         </div>
 
         <div class="video-canvas-stage" id="videoCanvasStage">
-          <canvas id="videoPreviewCanvas" width="176" height="176"></canvas>
+          <div class="video-display-housing">
+            <canvas id="videoPreviewCanvas" width="176" height="176"></canvas>
+          </div>
           <div class="video-empty-overlay" id="videoEmptyOverlay">
             <div style="font-size: 2.2rem;">🎬</div>
             <div data-i18n="video.empty.hint">Upload a video to preview color correction & Mindustry display output</div>
@@ -768,6 +770,14 @@
           <div class="stat-item"><span data-i18n="video.stat.display">Display:</span> <strong id="videoStatDisplay">176×176</strong></div>
           <div class="stat-item"><span data-i18n="video.stat.frames">Frames:</span> <strong id="videoStatFrames">0</strong></div>
           <div class="stat-item"><span data-i18n="video.stat.speed">Speed:</span> <strong id="videoStatIps">120 ips</strong></div>
+        </div>
+
+        <!-- Build Cost (Resources) -->
+        <div style="padding: 10px 16px; background: var(--bg-card); border-top: 1px solid var(--border-color);">
+          <div style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase;" data-i18n="breakdown.title">
+            Build Cost (Resources):
+          </div>
+          <div class="item-breakdown" id="videoItemBreakdown"></div>
         </div>
       </div>
 
@@ -1198,12 +1208,12 @@
   <div id="toast" class="toast"></div>
 
   <!-- Scripts -->
-  <script src="/static/js/schematic-core.js?v=20261214"></script>
-  <script src="/static/js/client-engine.js?v=20261214"></script>
-  <script src="/static/js/renderer.js?v=20261214"></script>
-  <script src="/static/js/drawing-tool.js?v=20261214"></script>
-  <script src="/static/js/video-engine.js?v=20261214"></script>
-  <script src="/static/js/video-ui.js?v=20261214"></script>
-  <script src="/static/js/app.js?v=20261214"></script>
+  <script src="/static/js/schematic-core.js?v=20261214b"></script>
+  <script src="/static/js/client-engine.js?v=20261214b"></script>
+  <script src="/static/js/renderer.js?v=20261214b"></script>
+  <script src="/static/js/drawing-tool.js?v=20261214b"></script>
+  <script src="/static/js/video-engine.js?v=20261214b"></script>
+  <script src="/static/js/video-ui.js?v=20261214b"></script>
+  <script src="/static/js/app.js?v=20261214b"></script>
 </body>
 </html>

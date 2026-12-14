@@ -73,15 +73,36 @@ class SchematicRenderer {
 
     const loadAll = async () => {
       try {
-        const [sorterImg, invertedImg, illuminatorImg] = await Promise.all([
+        const [
+          sorterImg,
+          invertedImg,
+          illuminatorImg,
+          microProcImg,
+          logicProcImg,
+          memoryCellImg,
+          logicDispImg,
+          largeLogicDispImg
+        ] = await Promise.all([
           loadImage("/static/assets/sprites/sorter.png"),
           loadImage("/static/assets/sprites/inverted-sorter.png"),
-          loadImage("/static/assets/sprites/illuminator.png")
+          loadImage("/static/assets/sprites/illuminator.png"),
+          loadImage("/static/assets/sprites/micro-processor.png"),
+          loadImage("/static/assets/sprites/logic-processor.png"),
+          loadImage("/static/assets/sprites/memory-cell.png"),
+          loadImage("/static/assets/sprites/logic-display.png"),
+          loadImage("/static/assets/sprites/large-logic-display.png")
         ]);
 
         if (illuminatorImg) {
           this.illuminatorBaseImg = illuminatorImg;
         }
+        this.blockSprites = {
+          "micro-processor": microProcImg,
+          "logic-processor": logicProcImg,
+          "memory-cell": memoryCellImg,
+          "logic-display": logicDispImg,
+          "large-logic-display": largeLogicDispImg
+        };
 
         const itemImages = {};
         await Promise.all(items.map(async (item) => {
@@ -1111,7 +1132,27 @@ class SchematicRenderer {
     }
     ctx.restore();
 
-    // 3. Draw Display Blocks
+    // 3. Draw Memory Cells (if any)
+    const memCellSprite = this.blockSprites && this.blockSprites["memory-cell"];
+    for (const b of blocks) {
+      if (b.block_type === "memory-cell" || b.block_type === "memory-bank") {
+        const mSize = b.block_type === "memory-bank" ? 2 : 1;
+        const mTileX0 = b.x - Math.floor((mSize - 1) / 2);
+        const mTileY0 = b.y - Math.floor((mSize - 1) / 2);
+        const bx = mTileX0 * tileSize;
+        const by = (schemH - (mTileY0 + mSize)) * tileSize;
+        const bw = mSize * tileSize;
+        if (memCellSprite) {
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(memCellSprite, bx, by, bw, bw);
+        } else {
+          ctx.fillStyle = "#3a4052";
+          ctx.fillRect(bx, by, bw, bw);
+        }
+      }
+    }
+
+    // 4. Draw Display Blocks
     for (const d of displays) {
       const dSize = getBlockSize(d);
       const dTileX0 = d.x - Math.floor((dSize - 1) / 2);
@@ -1148,6 +1189,21 @@ class SchematicRenderer {
       ctx.imageSmoothingEnabled = false;
       if (screenCanvas) {
         ctx.drawImage(screenCanvas, sx, sy, sw, sh, x, y, w, h);
+      }
+      return;
+    }
+
+    const dispSprite = this.blockSprites && (w >= tileSize * 5 ? this.blockSprites["large-logic-display"] : this.blockSprites["logic-display"]);
+    if (dispSprite) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(dispSprite, x, y, w, h);
+      const bezel = Math.max(3, Math.floor(w * 0.08));
+      const innerX = x + bezel;
+      const innerY = y + bezel;
+      const innerW = w - bezel * 2;
+      const innerH = h - bezel * 2;
+      if (screenCanvas) {
+        ctx.drawImage(screenCanvas, sx, sy, sw, sh, innerX, innerY, innerW, innerH);
       }
       return;
     }
@@ -1218,6 +1274,13 @@ class SchematicRenderer {
   }
 
   _drawProcessorBlock(ctx, x, y, w, h, isLogic, tileSize) {
+    const procSprite = this.blockSprites && (isLogic ? this.blockSprites["logic-processor"] : this.blockSprites["micro-processor"]);
+    if (procSprite) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(procSprite, x, y, w, h);
+      return;
+    }
+
     // Outer Chassis
     ctx.fillStyle = isLogic ? "#2b2d39" : "#24252e";
     ctx.fillRect(x, y, w, h);

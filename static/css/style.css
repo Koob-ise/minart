@@ -962,6 +962,8 @@ input[type="range"] {
 }
 
 .code-area {
+  width: 100%;
+  box-sizing: border-box;
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
@@ -2303,18 +2305,28 @@ input[type="range"] {
   background-size: 16px 16px;
 }
 
+.video-display-housing {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 26px;
+  background-image: url("/static/assets/sprites/large-logic-display.png");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  border-radius: 6px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+}
+
 #videoPreviewCanvas {
   position: static;
   transform: none;
-  width: 352px;
-  height: 352px;
+  width: 332px;
+  height: 332px;
   max-width: 100%;
   aspect-ratio: 1 / 1;
   image-rendering: pixelated;
-  border: 2px solid var(--border-active);
-  border-radius: 4px;
   background: #565666;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
 }
 
 .video-empty-overlay {

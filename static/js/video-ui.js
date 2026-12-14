@@ -82,6 +82,7 @@
     const statDisplay = document.getElementById("videoStatDisplay");
     const statFrames = document.getElementById("videoStatFrames");
     const statIps = document.getElementById("videoStatIps");
+    const videoItemBreakdown = document.getElementById("videoItemBreakdown");
 
     const schemNameInput = document.getElementById("videoSchemNameInput");
     const schemTagInput = document.getElementById("videoSchemTagInput");
@@ -158,6 +159,32 @@
       const mins = Math.floor(s / 60);
       const rem = (s % 60).toFixed(1).padStart(4, "0");
       return `${String(mins).padStart(2, "0")}:${rem}`;
+    }
+
+    function renderVideoBuildCost(totalProcs, blocks = null) {
+      if (!videoItemBreakdown || !window.MindustryCore || typeof window.MindustryCore.computeBuildCost !== "function") return;
+      videoItemBreakdown.innerHTML = "";
+      const lang = window.MinArtI18n ? window.MinArtI18n.getLanguage() : "en";
+      const costs = blocks
+        ? window.MindustryCore.computeBuildCost(blocks)
+        : window.MindustryCore.computeBuildCost(null, {
+            "large-logic-display": 1,
+            "memory-cell": 4,
+            "micro-processor": Math.max(1, totalProcs || 1)
+          });
+      const sorted = Object.entries(costs).sort((a, b) => b[1] - a[1]);
+      for (const [name, count] of sorted) {
+        const item = window.MindustryCore.ITEMS_BY_NAME && window.MindustryCore.ITEMS_BY_NAME[name];
+        const label = item ? (lang === "ru" ? (item.ru || item.name) : (item.name || item.ru)) : name;
+        const chip = document.createElement("div");
+        chip.className = "item-chip";
+        chip.innerHTML = `
+          <img src="/static/assets/sprites/items/item-${name}.png" alt="${name}" width="14" height="14" style="image-rendering: pixelated; flex-shrink: 0;">
+          <span>${label}</span>
+          <span class="item-chip-count">${count.toLocaleString()}</span>
+        `;
+        videoItemBreakdown.appendChild(chip);
+      }
     }
 
     function getGridDims() {
@@ -531,6 +558,7 @@
         ` • max ${Math.max(0, est.maxRectsPerWorker)} rects/worker`;
       statProcs.textContent = `~${est.estimatedTotalProcs} / ${est.maxAvailable}`;
       statProcs.style.color = est.fits ? "var(--accent-green)" : "var(--accent-red)";
+      renderVideoBuildCost(est.estimatedTotalProcs);
 
       generateBtn.disabled = !state.loaded || state.isGenerating || (autoClampCheckbox.checked && !est.fits);
       autoFitBtn.style.display = (!est.fits && state.loaded) ? "inline-flex" : "none";
@@ -741,7 +769,8 @@
           `✅ Pre-compiled Demo: ${procs.length} micro-processors (${schem.width}×${schem.height} tiles) • ` +
           `${(bytes.byteLength / 1024).toFixed(1)} KB .msch`;
         b64Area.value = state.lastBase64;
-        outputBox.style.display = "block";
+        outputBox.style.display = "flex";
+        renderVideoBuildCost(procs.length, schem.blocks);
 
         renderDemoFrame(1);
         startPlayback();
@@ -1074,7 +1103,8 @@
             b64Area.value = st.byteSize > 300000
               ? msg.base64
               : msg.base64;
-            outputBox.style.display = "block";
+            outputBox.style.display = "flex";
+            renderVideoBuildCost(st.totalProcs);
             progressBar.style.width = "100%";
             progressText.textContent = "Done!";
             worker.terminate();

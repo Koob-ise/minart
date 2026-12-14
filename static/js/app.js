@@ -564,44 +564,47 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function renderItemBreakdown(counts, blockType = "sorter") {
+  function renderItemBreakdown(counts, blockType = "sorter", blocks = null) {
     itemBreakdown.innerHTML = "";
     const lang = window.MinArtI18n ? window.MinArtI18n.getLanguage() : "en";
-    const t = (k, f) => window.MinArtI18n ? window.MinArtI18n.t(k, f) : (f || k);
 
-    if (blockType === "illuminator") {
-      const chip = document.createElement("div");
-      chip.className = "item-chip";
-      chip.innerHTML = `
-        <span class="item-chip-color" style="background: linear-gradient(135deg, #ff795e, #ffd37f, #84f4ff, #8da1e3)"></span>
-        <span>${t("breakdown.illuminator", "💡 Full-color RGB lighting (TrueColor 24-bit)")}</span>
-      `;
-      itemBreakdown.appendChild(chip);
-      return;
+    let buildCosts = {};
+    if (window.MindustryCore && typeof window.MindustryCore.computeBuildCost === "function") {
+      if (Array.isArray(blocks) && blocks.length > 0) {
+        buildCosts = window.MindustryCore.computeBuildCost(blocks);
+      } else {
+        const bTypeMap = {
+          "sorter": "sorter",
+          "inverted-sorter": "inverted-sorter",
+          "illuminator": "illuminator",
+          "canvas": "canvas",
+          "large-canvas": "large-canvas",
+          "display-micro": "logic-display",
+          "large-display": "large-logic-display"
+        };
+        const mappedType = bTypeMap[blockType] || "sorter";
+        let fallbackCount = 0;
+        if (blockType === "canvas" || blockType === "large-canvas" || blockType === "display-micro" || blockType === "large-display") {
+          const cols = parseInt(gridColsInput && gridColsInput.value, 10) || 1;
+          const rows = parseInt(gridRowsInput && gridRowsInput.value, 10) || 1;
+          fallbackCount = cols * rows;
+        } else if (counts) {
+          fallbackCount = Object.values(counts).reduce((a, b) => a + b, 0);
+        }
+        buildCosts = window.MindustryCore.computeBuildCost(null, { [mappedType]: fallbackCount });
+      }
     }
 
-    if (blockType === "display-micro" || blockType === "large-display") {
-      const chip = document.createElement("div");
-      chip.className = "item-chip";
-      chip.innerHTML = `
-        <span class="item-chip-color" style="background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc, #34d399)"></span>
-        <span>${t("breakdown.display", "🖥️ Digital video screen TrueColor RGB (MLOG draw rect / draw color)")}</span>
-      `;
-      itemBreakdown.appendChild(chip);
-      return;
-    }
-
-    const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    const sorted = Object.entries(buildCosts).sort((a, b) => b[1] - a[1]);
     for (const [name, count] of sorted) {
       const item = CLIENT_ITEMS_BY_NAME[name];
-      const hex = item ? item.hex : name;
       const label = item ? (lang === "ru" ? (item.ru || item.name) : (item.name || item.ru)) : name;
       const chip = document.createElement("div");
       chip.className = "item-chip";
       chip.innerHTML = `
-        <span class="item-chip-color" style="background-color: ${hex}"></span>
+        <img src="/static/assets/sprites/items/item-${name}.png" alt="${name}" width="14" height="14" style="image-rendering: pixelated; flex-shrink: 0;">
         <span>${label}</span>
-        <span class="item-chip-count">${count}</span>
+        <span class="item-chip-count">${count.toLocaleString()}</span>
       `;
       itemBreakdown.appendChild(chip);
     }
@@ -662,6 +665,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (data.schematic_width) renderer.currentResult.schematicWidth = data.schematic_width;
         if (data.schematic_height) renderer.currentResult.schematicHeight = data.schematic_height;
         renderer.render();
+        renderItemBreakdown(clientResult.itemCounts, opts.blockType, data.blocks);
       }
     } catch (err) {
       console.warn("Client schematic calculation error, falling back to server:", err);
@@ -764,6 +768,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (data.schematic_width) renderer.currentResult.schematicWidth = data.schematic_width;
         if (data.schematic_height) renderer.currentResult.schematicHeight = data.schematic_height;
         renderer.render();
+        renderItemBreakdown(clientResult.itemCounts, opts.blockType, data.blocks);
       }
     } catch (err) {
       if (err.name === "AbortError") return;
@@ -1680,7 +1685,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // 5. Update Item Breakdown Chips
-    renderItemBreakdown(res.item_counts, res.block_type);
+    renderItemBreakdown(res.item_counts, res.block_type, res.blocks || null);
 
     // 6. Update Export Textareas and Enable Buttons
     if (b64CodeArea) b64CodeArea.value = res.schematic_base64 || "";
